@@ -1,0 +1,38 @@
+{
+  "name": "Telegram Public Channel AI Signal Monitor (Zero Login, $0.99/1k)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 1 }] } },
+      "name": "Every 1 Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/YOUR_USERNAME~telegram-channel-monitor-pro/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"channels\": [\"durov\", \"telegram\"], \"maxMessagesPerChannel\": 20, \"includeKeywords\": [\"AI\", \"launch\", \"update\"], \"minViews\": 5000, \"compactLlmMode\": true}"
+      },
+      "name": "Fetch Filtered Telegram Posts (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "conditions": { "string": [{ "value1": "={{$json.text}}", "operation": "isNotEmpty" }] }
+      },
+      "name": "Has Matching Posts?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Every 1 Hour": { "main": [[{ "node": "Fetch Filtered Telegram Posts (Apify)", "type": "main", "index": 0 }]] },
+    "Fetch Filtered Telegram Posts (Apify)": { "main": [[{ "node": "Has Matching Posts?", "type": "main", "index": 0 }]] }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "title": "TradingView Technical Screener Input",
+  "description": "Screen stocks, crypto, or forex across global markets using real-time technical indicators (RSI, MACD, SMA, ADX, Strong Buy rating) and fundamentals.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "market": {
+      "title": "Market",
+      "type": "string",
+      "description": "Target TradingView market universe.",
+      "enum": ["america", "crypto", "forex", "china", "hongkong", "japan", "uk", "germany", "india"],
+      "enumTitles": [
+        "US Stocks (NASDAQ / NYSE / AMEX)",
+        "Crypto Pairs",
+        "Forex Pairs",
+        "China A-Shares",
+        "Hong Kong Stocks",
+        "Japan Stocks",
+        "UK Stocks",
+        "Germany Stocks",
+        "India Stocks"
+      ],
+      "default": "america",
+      "prefill": "america"
+    },
+    "preset": {
+      "title": "Strategy Preset",
+      "type": "string",
+      "description": "Optional built-in screening strategy (can be combined with custom filters below).",
+      "enum": ["top_gainers", "top_losers", "unusual_volume", "oversold_rsi", "overbought_rsi", "value_large_cap", "strong_buy_momentum", "custom"],
+      "enumTitles": [
+        "Top Daily Gainers (Liquid)",
+        "Top Daily Losers (Liquid)",
+        "Unusual Relative Volume (>2x 10d avg)",
+        "Oversold RSI (<30, Liquid)",
+        "Overbought RSI (>70, Liquid)",
+        "Large-Cap Value (MCap >$10B, P/E 0–20)",
+        "Strong Buy Momentum (Rating >= 0.5)",
+        "Custom Filters Only"
+      ],
+      "default": "top_gainers",
+      "prefill": "top_gainers"
+    },
+    "symbols": {
+      "title": "Specific Symbols Lookup (Optional)",
+      "type": "array",
+      "description": "Optional explicit tickers to inspect directly (e.g. ['NASDAQ:AAPL', 'NASDAQ:NVDA', 'BINANCE:BTCUSDT']). Overrides preset filters when non-empty.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "exchange": {
+      "title": "Exchange Filter (Optional)",
+      "type": "string",
+      "description": "Filter by exchange (e.g. 'NASDAQ', 'NYSE', 'BINANCE', 'COINBASE').",
+      "editor": "textfield"
+    },
+    "sector": {
+      "title": "Sector Filter (Stocks)",
+      "type": "string",
+      "description": "Optional sector name (e.g. 'Electronic Technology', 'Technology Services', 'Finance', 'Health Technology').",
+      "editor": "textfield"
+    },
+    "minMarketCapUsd": {
+      "title": "Min Market Cap (USD)",
+      "type": "number",
+      "description": "Minimum market cap in USD (e.g. 1000000000 for $1B+).",
+      "minimum": 0
+    },
+    "minVolume": {
+      "title": "Min Daily Volume",
+      "type": "number",
+      "description": "Minimum daily traded volume.",
+      "minimum": 0
+    },
+    "minPrice": {
+      "title": "Min Price",
+      "type": "number",
+      "minimum": 0
+    },
+    "maxPrice": {
+      "title": "Max Price",
+      "type": "number",
+      "minimum": 0
+    },
+    "minRsi": {
+      "title": "Min RSI (14)",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "maxRsi": {
+      "title": "Max RSI (14)",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "maxPeRatio": {
+      "title": "Max P/E Ratio (TTM)",
+      "type": "number",
+      "minimum": 0
+    },
+    "sortBy": {
+      "title": "Sort Field",
+      "type": "string",
+      "enum": ["change", "volume", "relative_volume_10d_calc", "market_cap_basic", "RSI", "Recommend.All", "price_earnings_ttm"],
+      "default": "change"
+    },
+    "sortOrder": {
+      "title": "Sort Order",
+      "type": "string",
+      "enum": ["desc", "asc"],
+      "default": "desc"
+    },
+    "maxResults": {
+      "title": "Max Symbols",
+      "type": "integer",
+      "description": "Maximum number of screened symbols to return and charge (1–500).",
+      "default": 15,
+      "prefill": 15,
+      "minimum": 1,
+      "maximum": 500
+    }
+  },
+  "required": ["market"]
+}

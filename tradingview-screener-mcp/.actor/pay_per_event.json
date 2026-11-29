@@ -1,0 +1,14 @@
+{
+  "recommendedPricingModel": "PAY_PER_EVENT",
+  "consoleSetupNote": "In Apify Console -> Publication -> Monetization -> Pay per event, add the exact event name below.",
+  "events": [
+    {
+      "eventName": "screened-symbol",
+      "eventTitle": "Screened symbol record",
+      "eventDescription": "Charged per returned stock, crypto, or forex symbol with real-time indicators.",
+      "recommendedPriceUsd": 0.00499,
+      "pricePer1kUsd": 4.99,
+      "isPrimaryEvent": true
+    }
+  ]
+}

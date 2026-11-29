@@ -1,0 +1,96 @@
+{
+  "title": "Telegram Public Channel Monitor Input",
+  "description": "Extract and incrementally monitor public Telegram channel posts without phone numbers, sessions, or proxies. Pre-filter messages before sending to n8n or AI agents.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "channels": {
+      "title": "Public Channels",
+      "type": "array",
+      "description": "Telegram public channel usernames or URLs (e.g. 'durov', '@telegram', 'https://t.me/s/durov').",
+      "editor": "stringList",
+      "default": ["durov"],
+      "prefill": ["durov"],
+      "items": {
+        "type": "string"
+      }
+    },
+    "maxMessagesPerChannel": {
+      "title": "Max Messages Per Channel",
+      "type": "integer",
+      "description": "Maximum number of matching messages to return per channel (1–2000).",
+      "default": 20,
+      "prefill": 15,
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "sinceMessageId": {
+      "title": "Since Message ID (Incremental Delta)",
+      "type": "integer",
+      "description": "Optional. Only return messages with messageId strictly greater than this ID. Ideal for scheduled n8n/cron delta monitoring (applies when scraping a single channel or as global floor).",
+      "minimum": 0
+    },
+    "sinceDate": {
+      "title": "Since Date (UTC ISO)",
+      "type": "string",
+      "description": "Optional. Stop paginating once posts are older than this date/timestamp (e.g. '2026-11-01' or '2026-11-28T00:00:00Z').",
+      "editor": "textfield"
+    },
+    "includeKeywords": {
+      "title": "Include Keywords (OR match)",
+      "type": "array",
+      "description": "Optional case-insensitive keywords. Only messages containing at least one keyword are kept and charged.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "excludeKeywords": {
+      "title": "Exclude Keywords",
+      "type": "array",
+      "description": "Optional case-insensitive keywords. Messages containing any of these words are dropped (e.g. spam/promo words).",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "regexPattern": {
+      "title": "Regex Filter",
+      "type": "string",
+      "description": "Optional case-insensitive Python regex pattern applied to message text (e.g. '\\$(BTC|ETH|SOL)\\b').",
+      "editor": "textfield"
+    },
+    "minViews": {
+      "title": "Minimum Views",
+      "type": "integer",
+      "description": "Optional minimum view count filter (e.g. 5000 to keep high-engagement posts only).",
+      "default": 0,
+      "minimum": 0
+    },
+    "compactLlmMode": {
+      "title": "Compact LLM / n8n Mode",
+      "type": "boolean",
+      "description": "When enabled, returns lean JSON fields (omits raw link lists and reaction breakdown arrays) to cut downstream LLM token usage by ~60%.",
+      "default": false
+    },
+    "maxPagesPerChannel": {
+      "title": "Max History Pages Per Channel",
+      "type": "integer",
+      "description": "Safety cap on pagination requests per channel (~20 raw messages per page).",
+      "default": 25,
+      "minimum": 1,
+      "maximum": 200
+    },
+    "requestDelayMs": {
+      "title": "Delay Between Pages (ms)",
+      "type": "integer",
+      "description": "Polite delay between pagination requests in milliseconds.",
+      "default": 250,
+      "minimum": 0,
+      "maximum": 5000
+    }
+  },
+  "required": ["channels"]
+}

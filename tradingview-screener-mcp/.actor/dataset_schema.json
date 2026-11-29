@@ -1,0 +1,57 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "symbol": { "type": "string" },
+      "ticker": { "type": "string" },
+      "name": { "type": "string" },
+      "exchange": { "type": "string" },
+      "market": { "type": "string" },
+      "close": { "type": ["number", "null"] },
+      "changePct": { "type": ["number", "null"] },
+      "volume": { "type": ["number", "null"] },
+      "relativeVolume10d": { "type": ["number", "null"] },
+      "marketCapUsd": { "type": ["number", "null"] },
+      "peRatioTtm": { "type": ["number", "null"] },
+      "rsi14": { "type": ["number", "null"] },
+      "macd": { "type": ["number", "null"] },
+      "recommendScore": { "type": ["number", "null"] },
+      "technicalRating": { "type": "string" },
+      "sector": { "type": ["string", "null"] },
+      "chartUrl": { "type": "string" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "TradingView Screened Symbols",
+      "transformation": {
+        "fields": [
+          "symbol",
+          "name",
+          "close",
+          "changePct",
+          "volume",
+          "rsi14",
+          "technicalRating",
+          "marketCapUsd",
+          "chartUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "symbol": { "label": "Symbol", "format": "text" },
+          "name": { "label": "Name", "format": "text" },
+          "close": { "label": "Price", "format": "number" },
+          "changePct": { "label": "Change %", "format": "number" },
+          "volume": { "label": "Volume", "format": "number" },
+          "rsi14": { "label": "RSI (14)", "format": "number" },
+          "technicalRating": { "label": "Tech Rating", "format": "text" },
+          "marketCapUsd": { "label": "Market Cap", "format": "number" },
+          "chartUrl": { "label": "Chart", "format": "link" }
+        }
+      }
+    }
+  }
+}

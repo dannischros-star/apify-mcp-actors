@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "telegram-channel-monitor-pro",
+  "title": "Telegram Public Channel Monitor & Keyword Scraper (No Login · n8n & MCP)",
+  "description": "Fast, zero-login Telegram public channel scraper & incremental delta monitor. Filter messages by keywords, regex, date, min views, or sinceMessageId to cut n8n & LLM token costs by 80%. MCP-ready with Limited Permissions.",
+  "version": "1.0.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}

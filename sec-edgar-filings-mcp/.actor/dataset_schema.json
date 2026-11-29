@@ -1,0 +1,49 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "mode": { "type": "string" },
+      "entityName": { "type": "string" },
+      "cik": { "type": "string" },
+      "form": { "type": "string" },
+      "filingDate": { "type": "string" },
+      "totalOfferingAmountUsd": { "type": ["number", "null"] },
+      "totalAmountSoldUsd": { "type": ["number", "null"] },
+      "industryGroup": { "type": ["string", "null"] },
+      "location": { "type": ["string", "null"] },
+      "executives": { "type": "array", "items": { "type": "string" } },
+      "filingUrl": { "type": "string" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "SEC EDGAR Records",
+      "transformation": {
+        "fields": [
+          "entityName",
+          "form",
+          "filingDate",
+          "totalOfferingAmountUsd",
+          "totalAmountSoldUsd",
+          "industryGroup",
+          "location",
+          "filingUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "entityName": { "label": "Entity / Issuer", "format": "text" },
+          "form": { "label": "Form", "format": "text" },
+          "filingDate": { "label": "Filing Date", "format": "text" },
+          "totalOfferingAmountUsd": { "label": "Offering (USD)", "format": "number" },
+          "totalAmountSoldUsd": { "label": "Sold (USD)", "format": "number" },
+          "industryGroup": { "label": "Industry", "format": "text" },
+          "location": { "label": "Location", "format": "text" },
+          "filingUrl": { "label": "SEC Filing URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

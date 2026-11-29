@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+storage/
+apify_storage/
+MARKET_RESEARCH_20261129.md
+DEPLOY_AND_GROWTH_GUIDE.md
+deploy_all.ps1

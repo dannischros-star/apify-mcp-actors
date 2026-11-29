@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "tradingview-screener-mcp",
+  "title": "TradingView Stock, Crypto & Forex Technical Screener API (MCP Ready)",
+  "description": "Ultra-fast multi-market TradingView screener & AI-agent MCP tool for US/Global stocks, Crypto, and Forex. Filter by RSI, MACD, SMA, volume, P/E, market cap, and Strong Buy technical signals. Zero CAPTCHA, 256 MB RAM, Limited Permissions.",
+  "version": "1.0.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}

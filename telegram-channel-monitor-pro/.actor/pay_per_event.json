@@ -1,0 +1,14 @@
+{
+  "recommendedPricingModel": "PAY_PER_EVENT",
+  "consoleSetupNote": "In Apify Console -> Publication -> Monetization -> Pay per event, add the exact event name below.",
+  "events": [
+    {
+      "eventName": "channel-message",
+      "eventTitle": "Matching Telegram message",
+      "eventDescription": "Charged only for messages that pass your keyword, regex, date, and view filters.",
+      "recommendedPriceUsd": 0.00099,
+      "pricePer1kUsd": 0.99,
+      "isPrimaryEvent": true
+    }
+  ]
+}

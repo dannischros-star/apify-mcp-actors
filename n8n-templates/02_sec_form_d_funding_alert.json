@@ -1,0 +1,28 @@
+{
+  "name": "Daily SEC Form D $5M+ AI Startup Funding Alert (Apify $4.99/1k)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] } },
+      "name": "Daily 9 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/YOUR_USERNAME~sec-edgar-filings-mcp/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"mode\": \"form_d_funding\", \"query\": \"AI\", \"lookbackDays\": 3, \"parseFormDXml\": true, \"minOfferingUsd\": 5000000, \"maxResults\": 30}"
+      },
+      "name": "Fetch $5M+ SEC Form D Rounds (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Daily 9 AM": { "main": [[{ "node": "Fetch $5M+ SEC Form D Rounds (Apify)", "type": "main", "index": 0 }]] }
+  }
+}

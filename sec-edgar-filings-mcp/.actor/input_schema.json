@@ -1,0 +1,98 @@
+{
+  "title": "SEC EDGAR Filings & Form D Funding Input",
+  "description": "Query official SEC EDGAR filings, Form D startup funding rounds (with parsed XML offering amounts & executives), XBRL financials, or full-text filing search.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Query Mode",
+      "type": "string",
+      "description": "Choose what to extract from SEC EDGAR.",
+      "enum": ["form_d_funding", "company_filings", "company_financials", "fulltext_search"],
+      "enumTitles": [
+        "Form D Startup Funding Tracker (with USD amounts & executives)",
+        "Company Filings (10-K, 10-Q, 8-K, Form 4, 13F-HR)",
+        "Company XBRL Financial Statements (Revenue, Net Income, EPS, Cash)",
+        "Full-Text SEC Filings Search (EFTS)"
+      ],
+      "default": "form_d_funding",
+      "prefill": "form_d_funding"
+    },
+    "query": {
+      "title": "Search Keyword / Query",
+      "type": "string",
+      "description": "Used in 'form_d_funding' and 'fulltext_search' modes (e.g. 'AI', 'robotics', 'quantum', or leave blank for all recent Form D filings).",
+      "default": "AI",
+      "prefill": "AI",
+      "editor": "textfield"
+    },
+    "tickerOrCik": {
+      "title": "Ticker or CIK",
+      "type": "string",
+      "description": "Used in 'company_filings' and 'company_financials' modes (e.g. 'AAPL', 'NVDA', or '0000320193').",
+      "default": "AAPL",
+      "prefill": "AAPL",
+      "editor": "textfield"
+    },
+    "forms": {
+      "title": "SEC Form Types",
+      "type": "array",
+      "description": "Form types to filter (e.g. ['10-K', '10-Q', '8-K', '4', '13F-HR']). Defaults to ['D', 'D/A'] for form_d_funding and ['10-K', '10-Q', '8-K'] for company_filings.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "lookbackDays": {
+      "title": "Lookback Days (when startDate omitted)",
+      "type": "integer",
+      "description": "Number of recent days to search in form_d_funding or fulltext_search when startDate is blank.",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 3650
+    },
+    "startDate": {
+      "title": "Start Date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional start filing date filter (overrides lookbackDays).",
+      "editor": "textfield"
+    },
+    "endDate": {
+      "title": "End Date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional end filing date filter (defaults to today UTC).",
+      "editor": "textfield"
+    },
+    "parseFormDXml": {
+      "title": "Parse Form D XML (Amounts & Executives)",
+      "type": "boolean",
+      "description": "In form_d_funding mode, fetch each filing's official primary_doc.xml to extract exact totalOfferingAmountUsd, totalAmountSoldUsd, industryGroup, investors count, and executive names.",
+      "default": true
+    },
+    "minOfferingUsd": {
+      "title": "Minimum Offering Amount (USD)",
+      "type": "number",
+      "description": "Optional filter in form_d_funding mode: only return and charge filings where totalOfferingAmountUsd or totalAmountSoldUsd >= this value (e.g. 1000000 for $1M+ rounds).",
+      "default": 0,
+      "minimum": 0
+    },
+    "fiscalPeriod": {
+      "title": "Financials Period",
+      "type": "string",
+      "description": "Used in company_financials mode.",
+      "enum": ["annual", "quarterly", "all"],
+      "default": "annual"
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum number of records to return and charge (1–500).",
+      "default": 10,
+      "prefill": 10,
+      "minimum": 1,
+      "maximum": 500
+    }
+  },
+  "required": ["mode"]
+}

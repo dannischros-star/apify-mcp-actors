@@ -1,0 +1,28 @@
+{
+  "name": "Daily Unusual Volume & Oversold RSI Stock Scanner (TradingView Apify MCP)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] } },
+      "name": "Market Open Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/YOUR_USERNAME~tradingview-screener-mcp/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"market\": \"america\", \"preset\": \"unusual_volume\", \"minMarketCapUsd\": 2000000000, \"maxResults\": 20}"
+      },
+      "name": "Run TradingView Screener (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Market Open Trigger": { "main": [[{ "node": "Run TradingView Screener (Apify)", "type": "main", "index": 0 }]] }
+  }
+}
