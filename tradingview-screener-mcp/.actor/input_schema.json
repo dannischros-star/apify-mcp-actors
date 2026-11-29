@@ -78,39 +78,46 @@
     "minPrice": {
       "title": "Min Price",
       "type": "number",
+      "description": "Optional minimum last traded price filter.",
       "minimum": 0
     },
     "maxPrice": {
       "title": "Max Price",
       "type": "number",
+      "description": "Optional maximum last traded price filter.",
       "minimum": 0
     },
     "minRsi": {
       "title": "Min RSI (14)",
       "type": "number",
+      "description": "Optional minimum 14-period Relative Strength Index (0–100).",
       "minimum": 0,
       "maximum": 100
     },
     "maxRsi": {
       "title": "Max RSI (14)",
       "type": "number",
+      "description": "Optional maximum 14-period Relative Strength Index (0–100).",
       "minimum": 0,
       "maximum": 100
     },
     "maxPeRatio": {
       "title": "Max P/E Ratio (TTM)",
       "type": "number",
+      "description": "Optional maximum trailing 12-month Price/Earnings ratio (stocks only).",
       "minimum": 0
     },
     "sortBy": {
       "title": "Sort Field",
       "type": "string",
+      "description": "Indicator or metric used to order screened results.",
       "enum": ["change", "volume", "relative_volume_10d_calc", "market_cap_basic", "RSI", "Recommend.All", "price_earnings_ttm"],
       "default": "change"
     },
     "sortOrder": {
       "title": "Sort Order",
       "type": "string",
+      "description": "Sort direction ('desc' for highest first, 'asc' for lowest first).",
       "enum": ["desc", "asc"],
       "default": "desc"
     },

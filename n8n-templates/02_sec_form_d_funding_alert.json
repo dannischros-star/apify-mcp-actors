@@ -11,7 +11,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/YOUR_USERNAME~sec-edgar-filings-mcp/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "url": "https://api.apify.com/v2/acts/topaz_anemone~sec-edgar-filings-mcp/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\"mode\": \"form_d_funding\", \"query\": \"AI\", \"lookbackDays\": 3, \"parseFormDXml\": true, \"minOfferingUsd\": 5000000, \"maxResults\": 30}"

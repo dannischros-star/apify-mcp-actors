@@ -11,7 +11,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/YOUR_USERNAME~telegram-channel-monitor-pro/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "url": "https://api.apify.com/v2/acts/topaz_anemone~telegram-channel-monitor-pro/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\"channels\": [\"durov\", \"telegram\"], \"maxMessagesPerChannel\": 20, \"includeKeywords\": [\"AI\", \"launch\", \"update\"], \"minViews\": 5000, \"compactLlmMode\": true}"
