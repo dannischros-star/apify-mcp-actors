@@ -1,0 +1,90 @@
+{
+  "title": "Academic Research MCP Pro Input",
+  "description": "Search and deduplicate scholarly papers, preprints, citations, and open-access PDFs across OpenAlex, arXiv, PubMed, Crossref, and Europe PMC.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "query": {
+      "title": "Search Query",
+      "type": "string",
+      "description": "Keywords, topic, or title phrase to search across selected academic databases (e.g. 'agentic AI reasoning' or 'CRISPR base editing'). Leave empty only if using exact DOI lookup.",
+      "editor": "textfield",
+      "default": "large language model agents",
+      "prefill": "large language model agents"
+    },
+    "doi": {
+      "title": "Exact DOI Lookup (Optional)",
+      "type": "string",
+      "description": "Optional DOI (e.g. '10.1038/s41586-021-03819-2') to fetch exact metadata, citation counts, and open-access PDF links across OpenAlex and Crossref.",
+      "editor": "textfield",
+      "default": ""
+    },
+    "sources": {
+      "title": "Academic Databases",
+      "type": "array",
+      "description": "Databases to query in parallel and merge by DOI/title. Supported values: openalex, arxiv, pubmed, crossref, europepmc.",
+      "editor": "stringList",
+      "default": ["openalex", "arxiv", "pubmed", "crossref"],
+      "prefill": ["openalex", "arxiv", "pubmed", "crossref"]
+    },
+    "yearFrom": {
+      "title": "Published Year From (Optional)",
+      "type": "integer",
+      "description": "Keep only papers published on or after this 4-digit year (e.g. 2022).",
+      "minimum": 1800,
+      "maximum": 2100
+    },
+    "yearTo": {
+      "title": "Published Year To (Optional)",
+      "type": "integer",
+      "description": "Keep only papers published on or before this 4-digit year (e.g. 2026).",
+      "minimum": 1800,
+      "maximum": 2100
+    },
+    "openAccessOnly": {
+      "title": "Open Access Only",
+      "type": "boolean",
+      "description": "When enabled, return only papers flagged as open access or having a direct free PDF link.",
+      "default": false
+    },
+    "minCitations": {
+      "title": "Minimum Citations",
+      "type": "integer",
+      "description": "Keep only papers with at least this many reported citations (0 returns all papers including brand-new preprints).",
+      "default": 0,
+      "minimum": 0
+    },
+    "sortBy": {
+      "title": "Sort Results By",
+      "type": "string",
+      "description": "Ordering applied to the merged, deduplicated result set.",
+      "editor": "select",
+      "enum": ["relevance", "citations", "newest"],
+      "enumTitles": ["Relevance (default)", "Highest Citations", "Newest Publication Date"],
+      "default": "relevance"
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum number of deduplicated paper records to output (1 to 200).",
+      "default": 20,
+      "minimum": 1,
+      "maximum": 200
+    },
+    "openalexApiKey": {
+      "title": "OpenAlex API Key (Optional)",
+      "type": "string",
+      "description": "Optional free OpenAlex API key for higher personal daily rate limits. Leave empty to use the default public tier.",
+      "editor": "textfield",
+      "isSecret": true,
+      "default": ""
+    },
+    "contactEmail": {
+      "title": "Polite Pool Contact Email (Optional)",
+      "type": "string",
+      "description": "Optional email included in OpenAlex/Crossref User-Agent headers for polite-pool routing.",
+      "editor": "textfield",
+      "default": ""
+    }
+  }
+}

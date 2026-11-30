@@ -1,0 +1,14 @@
+{
+  "recommendedPricingModel": "PAY_PER_EVENT",
+  "consoleSetupNote": "In Apify Console -> Publication -> Monetization -> Pay per event, remove the default synthetic event and add the exact event name below as the Primary Event.",
+  "events": [
+    {
+      "eventName": "tech-signal",
+      "eventTitle": "Normalized tech or AI launch signal",
+      "eventDescription": "Charged per returned signal from Hacker News, GitHub repositories, Hugging Face Daily Papers, or Dev.to.",
+      "recommendedPriceUsd": 0.00199,
+      "pricePer1kUsd": 1.99,
+      "isPrimaryEvent": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "Tech Launch Intel MCP Input",
+  "description": "Aggregate real-time tech launches, breakout GitHub repos, Hacker News discussions, Hugging Face Daily Papers, and Dev.to articles.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "query": {
+      "title": "Topic or Keyword (Optional)",
+      "type": "string",
+      "description": "Optional topic/keyword to search across sources (e.g. 'MCP', 'AI agent', 'Rust', 'local LLM'). Leave empty to fetch overall trending signals.",
+      "editor": "textfield",
+      "default": "AI agent",
+      "prefill": "AI agent"
+    },
+    "sources": {
+      "title": "Signal Sources",
+      "type": "array",
+      "description": "Developer & AI signal sources to query in parallel. Supported values: hackernews, github, huggingface_papers, devto.",
+      "editor": "stringList",
+      "default": ["hackernews", "github", "huggingface_papers", "devto"],
+      "prefill": ["hackernews", "github", "huggingface_papers", "devto"]
+    },
+    "lookbackDays": {
+      "title": "Lookback Window (Days)",
+      "type": "integer",
+      "description": "Only include newly created/published items within the past N days (1 to 365).",
+      "default": 14,
+      "minimum": 1,
+      "maximum": 365
+    },
+    "minScore": {
+      "title": "Minimum Score (Points / Stars / Upvotes)",
+      "type": "integer",
+      "description": "Filter out low-engagement signals whose score (HN points, GitHub stars, HF upvotes, or Dev.to reactions) is below this threshold.",
+      "default": 0,
+      "minimum": 0
+    },
+    "githubLanguage": {
+      "title": "GitHub Language Filter (Optional)",
+      "type": "string",
+      "description": "Optional programming language filter applied to GitHub repository search (e.g. 'python', 'typescript', 'rust').",
+      "editor": "textfield",
+      "default": ""
+    },
+    "devtoTag": {
+      "title": "Dev.to Tag Filter (Optional)",
+      "type": "string",
+      "description": "Optional Dev.to tag filter (e.g. 'ai', 'python', 'webdev', 'opensource').",
+      "editor": "textfield",
+      "default": ""
+    },
+    "sortBy": {
+      "title": "Sort Signals By",
+      "type": "string",
+      "description": "Ordering applied to the unified output stream.",
+      "editor": "select",
+      "enum": ["score", "newest", "comments"],
+      "enumTitles": ["Highest Score / Stars", "Newest Published", "Most Comments"],
+      "default": "score"
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum number of normalized tech signals to return (1 to 200).",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 200
+    },
+    "githubToken": {
+      "title": "GitHub Token (Optional)",
+      "type": "string",
+      "description": "Optional personal access token to increase GitHub Search API rate limits from 10 to 30 requests/minute.",
+      "editor": "textfield",
+      "isSecret": true,
+      "default": ""
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "doi": { "type": ["string", "null"] },
+      "arxivId": { "type": ["string", "null"] },
+      "pmid": { "type": ["string", "null"] },
+      "year": { "type": ["integer", "null"] },
+      "publishedDate": { "type": ["string", "null"] },
+      "authors": { "type": "array" },
+      "venue": { "type": ["string", "null"] },
+      "citations": { "type": ["integer", "null"] },
+      "isOpenAccess": { "type": "boolean" },
+      "pdfUrl": { "type": ["string", "null"] },
+      "url": { "type": ["string", "null"] },
+      "abstract": { "type": ["string", "null"] },
+      "topics": { "type": "array" },
+      "sources": { "type": "array" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Academic Research Papers",
+      "transformation": {
+        "fields": [
+          "title",
+          "year",
+          "citations",
+          "venue",
+          "isOpenAccess",
+          "doi",
+          "sources",
+          "pdfUrl",
+          "url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "title": { "label": "Title", "format": "text" },
+          "year": { "label": "Year", "format": "number" },
+          "citations": { "label": "Citations", "format": "number" },
+          "venue": { "label": "Venue / Journal", "format": "text" },
+          "isOpenAccess": { "label": "Open Access", "format": "boolean" },
+          "doi": { "label": "DOI", "format": "text" },
+          "sources": { "label": "Sources", "format": "array" },
+          "pdfUrl": { "label": "PDF", "format": "link" },
+          "url": { "label": "Paper Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

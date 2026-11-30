@@ -1,0 +1,28 @@
+{
+  "name": "Weekly AI Paper & Citation Digest (Academic Research MCP Pro on Apify)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "weeks", "weeksInterval": 1 }] } },
+      "name": "Weekly Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/topaz_anemone~academic-research-mcp-pro/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"query\": \"large language model agents\", \"sources\": [\"openalex\", \"arxiv\", \"crossref\"], \"yearFrom\": 2025, \"sortBy\": \"citations\", \"maxResults\": 25}"
+      },
+      "name": "Search Academic Papers (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Weekly Trigger": { "main": [[{ "node": "Search Academic Papers (Apify)", "type": "main", "index": 0 }]] }
+  }
+}

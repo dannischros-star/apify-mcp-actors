@@ -1,0 +1,58 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "platform": { "type": "string" },
+      "marketId": { "type": "string" },
+      "tickerOrSlug": { "type": "string" },
+      "title": { "type": "string" },
+      "category": { "type": ["string", "null"] },
+      "yesProbability": { "type": ["number", "null"] },
+      "noProbability": { "type": ["number", "null"] },
+      "yesBid": { "type": ["number", "null"] },
+      "yesAsk": { "type": ["number", "null"] },
+      "spread": { "type": ["number", "null"] },
+      "oneDayChange": { "type": ["number", "null"] },
+      "volumeTotal": { "type": ["number", "null"] },
+      "volume24h": { "type": ["number", "null"] },
+      "liquidity": { "type": ["number", "null"] },
+      "closeTimeIso": { "type": ["string", "null"] },
+      "status": { "type": "string" },
+      "outcomes": { "type": "array" },
+      "url": { "type": "string" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Prediction Markets Live Odds",
+      "transformation": {
+        "fields": [
+          "platform",
+          "title",
+          "yesProbability",
+          "spread",
+          "volume24h",
+          "volumeTotal",
+          "liquidity",
+          "closeTimeIso",
+          "url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "platform": { "label": "Platform", "format": "text" },
+          "title": { "label": "Market Question", "format": "text" },
+          "yesProbability": { "label": "Yes Prob", "format": "number" },
+          "spread": { "label": "Spread", "format": "number" },
+          "volume24h": { "label": "24h Vol", "format": "number" },
+          "volumeTotal": { "label": "Total Vol", "format": "number" },
+          "liquidity": { "label": "Liquidity", "format": "number" },
+          "closeTimeIso": { "label": "Close Time", "format": "text" },
+          "url": { "label": "Market URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

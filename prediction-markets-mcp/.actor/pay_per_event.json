@@ -1,0 +1,14 @@
+{
+  "recommendedPricingModel": "PAY_PER_EVENT",
+  "consoleSetupNote": "In Apify Console -> Publication -> Monetization -> Pay per event, remove the default synthetic event and add the exact event name below as the Primary Event.",
+  "events": [
+    {
+      "eventName": "market-quote",
+      "eventTitle": "Prediction market live quote",
+      "eventDescription": "Charged per normalized live prediction market quote returned from Polymarket, Kalshi, or Manifold Markets.",
+      "recommendedPriceUsd": 0.00199,
+      "pricePer1kUsd": 1.99,
+      "isPrimaryEvent": true
+    }
+  ]
+}

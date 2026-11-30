@@ -1,0 +1,28 @@
+{
+  "name": "Daily AI & Developer Launch Radar (HN + GitHub + HF Papers + Dev.to via Apify)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] } },
+      "name": "Daily Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/topaz_anemone~tech-launch-intel-mcp/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"query\": \"MCP\", \"sources\": [\"hackernews\", \"github\", \"huggingface_papers\", \"devto\"], \"lookbackDays\": 7, \"minScore\": 15, \"maxResults\": 30}"
+      },
+      "name": "Collect Tech Launch Signals (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Daily Trigger": { "main": [[{ "node": "Collect Tech Launch Signals (Apify)", "type": "main", "index": 0 }]] }
+  }
+}

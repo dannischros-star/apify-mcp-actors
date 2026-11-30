@@ -1,0 +1,50 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "source": { "type": "string" },
+      "signalType": { "type": "string" },
+      "id": { "type": "string" },
+      "title": { "type": "string" },
+      "summary": { "type": ["string", "null"] },
+      "author": { "type": ["string", "null"] },
+      "score": { "type": "integer" },
+      "commentCount": { "type": "integer" },
+      "tags": { "type": "array" },
+      "publishedAt": { "type": ["string", "null"] },
+      "url": { "type": "string" },
+      "discussionUrl": { "type": ["string", "null"] }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Tech & AI Launch Signals",
+      "transformation": {
+        "fields": [
+          "source",
+          "signalType",
+          "title",
+          "score",
+          "commentCount",
+          "author",
+          "publishedAt",
+          "url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "source": { "label": "Source", "format": "text" },
+          "signalType": { "label": "Type", "format": "text" },
+          "title": { "label": "Title", "format": "text" },
+          "score": { "label": "Score / Stars", "format": "number" },
+          "commentCount": { "label": "Comments", "format": "number" },
+          "author": { "label": "Author / Org", "format": "text" },
+          "publishedAt": { "label": "Published", "format": "text" },
+          "url": { "label": "Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

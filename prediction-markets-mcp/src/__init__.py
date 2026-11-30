@@ -1,0 +1,1 @@
+"""Prediction Markets MCP package."""

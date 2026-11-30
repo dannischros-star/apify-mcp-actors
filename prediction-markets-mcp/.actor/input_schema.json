@@ -1,0 +1,61 @@
+{
+  "title": "Prediction Markets MCP Input",
+  "description": "Fetch normalized live probabilities, bid/ask spreads, volume, and liquidity across Polymarket, Kalshi, and Manifold Markets.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "query": {
+      "title": "Search Keyword (Optional)",
+      "type": "string",
+      "description": "Optional keyword or topic filter (e.g. 'Fed rate', 'Bitcoin', 'AI', 'election'). Leave empty to return top active markets by volume/liquidity.",
+      "editor": "textfield",
+      "default": "",
+      "prefill": "AI"
+    },
+    "platforms": {
+      "title": "Prediction Market Platforms",
+      "type": "array",
+      "description": "Platforms to query in parallel. Supported values: polymarket, kalshi, manifold.",
+      "editor": "stringList",
+      "default": ["polymarket", "kalshi", "manifold"],
+      "prefill": ["polymarket", "kalshi", "manifold"]
+    },
+    "minVolumeUsd": {
+      "title": "Minimum Total Volume (USD / Mana)",
+      "type": "number",
+      "description": "Filter out thinly traded markets whose total reported volume is below this threshold.",
+      "default": 0,
+      "minimum": 0
+    },
+    "minLiquidityUsd": {
+      "title": "Minimum Liquidity (USD / Mana)",
+      "type": "number",
+      "description": "Filter out illiquid markets whose current liquidity is below this threshold.",
+      "default": 0,
+      "minimum": 0
+    },
+    "excludeParlays": {
+      "title": "Exclude Multi-Leg Parlays (Kalshi MVE)",
+      "type": "boolean",
+      "description": "When enabled, excludes noisy multi-event sports parlay tickers (KXMVE*) on Kalshi so results focus on clean single-event markets.",
+      "default": true
+    },
+    "sortBy": {
+      "title": "Sort Markets By",
+      "type": "string",
+      "description": "Sort order applied across merged prediction markets.",
+      "editor": "select",
+      "enum": ["volume_24h", "volume_total", "liquidity", "closing_soon"],
+      "enumTitles": ["24h Volume (High to Low)", "Total Volume (High to Low)", "Liquidity (High to Low)", "Closing Soonest"],
+      "default": "volume_24h"
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum total number of normalized market quotes to output (1 to 200).",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 200
+    }
+  }
+}

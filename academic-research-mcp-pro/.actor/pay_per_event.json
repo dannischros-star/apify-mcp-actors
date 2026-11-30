@@ -1,0 +1,14 @@
+{
+  "recommendedPricingModel": "PAY_PER_EVENT",
+  "consoleSetupNote": "In Apify Console -> Publication -> Monetization -> Pay per event, remove the default synthetic event and add the exact event name below as the Primary Event.",
+  "events": [
+    {
+      "eventName": "research-paper",
+      "eventTitle": "Deduplicated research paper record",
+      "eventDescription": "Charged per returned academic paper record merged across OpenAlex, arXiv, PubMed, Crossref, and Europe PMC.",
+      "recommendedPriceUsd": 0.00499,
+      "pricePer1kUsd": 4.99,
+      "isPrimaryEvent": true
+    }
+  ]
+}

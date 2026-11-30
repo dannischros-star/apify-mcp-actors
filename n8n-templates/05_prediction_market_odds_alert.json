@@ -1,0 +1,28 @@
+{
+  "name": "Hourly Prediction Market Odds Monitor (Polymarket + Kalshi + Manifold via Apify)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 1 }] } },
+      "name": "Hourly Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/topaz_anemone~prediction-markets-mcp/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"query\": \"Fed\", \"platforms\": [\"polymarket\", \"kalshi\", \"manifold\"], \"excludeParlays\": true, \"sortBy\": \"volume_24h\", \"maxResults\": 25}"
+      },
+      "name": "Fetch Live Prediction Markets (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Hourly Trigger": { "main": [[{ "node": "Fetch Live Prediction Markets (Apify)", "type": "main", "index": 0 }]] }
+  }
+}
