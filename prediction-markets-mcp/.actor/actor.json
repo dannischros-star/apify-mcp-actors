@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "prediction-markets-mcp",
-  "title": "Prediction Markets Live Odds & Arbitrage API — Polymarket, Kalshi & Manifold (MCP Ready)",
+  "title": "Prediction Markets Live Odds & Arbitrage API (MCP Ready)",
   "description": "Real-time cross-platform prediction market odds, bid/ask spreads, 24h volume, and liquidity aggregator for AI forecasting agents (MCP), quant researchers, and n8n alerts. Queries Polymarket Gamma API, CFTC-regulated Kalshi Public API v2, and Manifold Markets in parallel with zero CAPTCHA, 256 MB RAM, and Limited Permissions.",
   "version": "1.0.0",
   "buildTag": "latest",

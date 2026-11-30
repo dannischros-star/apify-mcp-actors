@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "academic-research-mcp-pro",
-  "title": "Academic Research Paper Search & Citations API — OpenAlex, arXiv, PubMed & Crossref (MCP Ready)",
+  "title": "Academic Research Paper & Citations API (MCP Ready)",
   "description": "4-in-1 zero-CAPTCHA academic research & literature review API for AI agents (MCP) and n8n workflows. Search 250M+ scholarly papers across OpenAlex, arXiv, PubMed, Europe PMC, and Crossref with DOI deduplication, citation counts, reconstructed abstracts, and open-access PDF links. 256 MB RAM, Limited Permissions.",
   "version": "1.0.0",
   "buildTag": "latest",

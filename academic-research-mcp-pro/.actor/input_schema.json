@@ -76,8 +76,7 @@
       "type": "string",
       "description": "Optional free OpenAlex API key for higher personal daily rate limits. Leave empty to use the default public tier.",
       "editor": "textfield",
-      "isSecret": true,
-      "default": ""
+      "isSecret": true
     },
     "contactEmail": {
       "title": "Polite Pool Contact Email (Optional)",

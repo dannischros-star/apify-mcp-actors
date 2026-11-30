@@ -71,8 +71,7 @@
       "type": "string",
       "description": "Optional personal access token to increase GitHub Search API rate limits from 10 to 30 requests/minute.",
       "editor": "textfield",
-      "isSecret": true,
-      "default": ""
+      "isSecret": true
     }
   }
 }

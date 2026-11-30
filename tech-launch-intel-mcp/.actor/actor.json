@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "tech-launch-intel-mcp",
-  "title": "Tech & AI Launch Intelligence API — Hacker News, GitHub, Hugging Face Papers & Dev.to (MCP Ready)",
+  "title": "Tech & AI Launch Intel: HN, GitHub & HF Papers (MCP)",
   "description": "4-in-1 real-time tech launch, breakout GitHub repository, Hacker News discussion, Hugging Face Daily Papers, and Dev.to developer trend radar for AI agents (MCP), VCs, and n8n workflows. Zero CAPTCHA, 256 MB RAM, Limited Permissions.",
   "version": "1.0.0",
   "buildTag": "latest",
