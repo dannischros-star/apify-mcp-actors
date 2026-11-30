@@ -3,25 +3,92 @@
   "fields": {
     "type": "object",
     "properties": {
-      "channel": { "type": "string" },
-      "channelTitle": { "type": "string" },
-      "channelSubscribers": { "type": ["integer", "null"] },
-      "messageId": { "type": "integer" },
-      "url": { "type": "string" },
-      "publishedAt": { "type": ["string", "null"] },
-      "text": { "type": "string" },
-      "views": { "type": ["integer", "null"] },
-      "totalReactions": { "type": "integer" },
-      "mediaTypes": { "type": "array", "items": { "type": "string" } },
-      "forwardedFrom": { "type": ["string", "null"] },
-      "hashtags": { "type": "array", "items": { "type": "string" } },
-      "mentions": { "type": "array", "items": { "type": "string" } },
-      "links": { "type": "array", "items": { "type": "string" } }
+      "channel": {
+        "type": "string"
+      },
+      "channelTitle": {
+        "type": "string"
+      },
+      "channelSubscribers": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "messageId": {
+        "type": "integer"
+      },
+      "url": {
+        "type": "string"
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "text": {
+        "type": "string"
+      },
+      "views": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "totalReactions": {
+        "type": "integer"
+      },
+      "mediaTypes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "forwardedFrom": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "hashtags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "mentions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "matchedKeywords": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "reactions": {
+        "type": "array"
+      },
+      "replyToUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
     }
   },
   "views": {
     "overview": {
-      "title": "Telegram Channel Messages",
+      "title": "Telegram posts",
       "transformation": {
         "fields": [
           "channel",
@@ -29,6 +96,7 @@
           "publishedAt",
           "views",
           "totalReactions",
+          "matchedKeywords",
           "text",
           "url"
         ]
@@ -36,13 +104,38 @@
       "display": {
         "component": "table",
         "properties": {
-          "channel": { "label": "Channel", "format": "text" },
-          "messageId": { "label": "Msg ID", "format": "number" },
-          "publishedAt": { "label": "Published (UTC)", "format": "date" },
-          "views": { "label": "Views", "format": "number" },
-          "totalReactions": { "label": "Reactions", "format": "number" },
-          "text": { "label": "Message Text", "format": "text" },
-          "url": { "label": "Post URL", "format": "link" }
+          "channel": {
+            "label": "Channel",
+            "format": "text"
+          },
+          "messageId": {
+            "label": "Msg ID",
+            "format": "number"
+          },
+          "publishedAt": {
+            "label": "Published (UTC)",
+            "format": "date"
+          },
+          "views": {
+            "label": "Views",
+            "format": "number"
+          },
+          "totalReactions": {
+            "label": "Reactions",
+            "format": "number"
+          },
+          "text": {
+            "label": "Message Text",
+            "format": "text"
+          },
+          "url": {
+            "label": "Post URL",
+            "format": "link"
+          },
+          "matchedKeywords": {
+            "label": "Matched keywords",
+            "format": "array"
+          }
         }
       }
     }

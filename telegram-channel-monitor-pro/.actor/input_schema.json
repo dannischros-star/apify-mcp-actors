@@ -1,92 +1,126 @@
 {
-  "title": "Telegram Public Channel Monitor Input",
-  "description": "Extract and incrementally monitor public Telegram channel posts without phone numbers, sessions, or proxies. Pre-filter messages before sending to n8n or AI agents.",
+  "title": "Telegram Channel Scraper & Keyword Monitor Input",
+  "description": "Scrape and monitor public Telegram channels without a phone number, login, session or proxy. Turn on incremental mode for scheduled monitors so every run returns (and charges) only posts you have not seen yet.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
     "channels": {
-      "title": "Public Channels",
+      "title": "Public channels",
       "type": "array",
-      "description": "Telegram public channel usernames or URLs (e.g. 'durov', '@telegram', 'https://t.me/s/durov').",
+      "description": "Public Telegram channel usernames or links, e.g. 'durov', '@telegram' or 'https://t.me/s/durov'. Only channels with a public web preview (t.me/s/...) can be read; private groups and user profiles are skipped with a clear reason in the SUMMARY record.",
       "editor": "stringList",
+      "prefill": ["durov", "telegram"],
       "default": ["durov"],
-      "prefill": ["durov"],
       "items": {
         "type": "string"
-      }
+      },
+      "sectionCaption": "What to monitor"
     },
     "maxMessagesPerChannel": {
-      "title": "Max Messages Per Channel",
+      "title": "Max messages per channel",
       "type": "integer",
-      "description": "Maximum number of matching messages to return per channel (1–2000).",
+      "description": "Maximum number of matching posts returned (and charged) per channel in one run (1-2000). Posts are read newest first.",
       "default": 20,
       "prefill": 15,
       "minimum": 1,
       "maximum": 2000
     },
-    "sinceMessageId": {
-      "title": "Since Message ID (Incremental Delta)",
-      "type": "integer",
-      "description": "Optional. Only return messages with messageId strictly greater than this ID. Ideal for scheduled n8n/cron delta monitoring (applies when scraping a single channel or as global floor).",
-      "minimum": 0
+    "incrementalMode": {
+      "title": "Incremental mode (only new posts since the last run)",
+      "type": "boolean",
+      "description": "Recommended for schedules, n8n and AI-agent monitors. The Actor remembers the newest post ID it has scanned for each channel in a named key-value store and, on the next run, stops as soon as it reaches that cursor, so you never pay twice for the same post. The first run behaves like a normal scrape and creates the cursors.",
+      "default": false
     },
-    "sinceDate": {
-      "title": "Since Date (UTC ISO)",
+    "stateStoreName": {
+      "title": "State store name (incremental mode)",
       "type": "string",
-      "description": "Optional. Stop paginating once posts are older than this date/timestamp (e.g. '2026-11-01' or '2026-11-28T00:00:00Z').",
-      "editor": "textfield"
+      "description": "Name of the key-value store (created automatically in your account) that keeps one cursor per channel. Use a different name for each independent monitor, for example 'crypto-alerts' and 'ai-news'. Allowed: a-z, 0-9 and '-'.",
+      "editor": "textfield",
+      "default": "telegram-monitor-state"
     },
     "includeKeywords": {
-      "title": "Include Keywords (OR match)",
+      "title": "Include keywords (any match)",
       "type": "array",
-      "description": "Optional case-insensitive keywords. Only messages containing at least one keyword are kept and charged.",
+      "description": "Keep only posts that contain at least one of these keywords (case-insensitive). Matched keywords are returned in 'matchedKeywords' so you can route alerts. Leave empty to keep every post.",
       "editor": "stringList",
       "default": [],
       "items": {
         "type": "string"
-      }
+      },
+      "sectionCaption": "Filters (applied before charging)",
+      "sectionDescription": "Filtered-out posts are never pushed and never charged."
     },
     "excludeKeywords": {
-      "title": "Exclude Keywords",
+      "title": "Exclude keywords",
       "type": "array",
-      "description": "Optional case-insensitive keywords. Messages containing any of these words are dropped (e.g. spam/promo words).",
+      "description": "Drop posts that contain any of these keywords, e.g. 'giveaway', 'airdrop', 'promo'.",
       "editor": "stringList",
       "default": [],
       "items": {
         "type": "string"
       }
     },
-    "regexPattern": {
-      "title": "Regex Filter",
+    "keywordMatch": {
+      "title": "Keyword matching",
       "type": "string",
-      "description": "Optional case-insensitive Python regex pattern applied to message text (e.g. '\\$(BTC|ETH|SOL)\\b').",
+      "description": "'Whole word' (default) makes 'AI' match 'AI agents' but not 'said', and 'SOL' match '$SOL' but not 'solution'. Keywords in Chinese, Japanese, Russian and other non-Latin scripts are always matched as substrings. 'Substring' restores plain substring matching.",
+      "editor": "select",
+      "enum": ["word", "substring"],
+      "enumTitles": ["Whole word (recommended)", "Substring"],
+      "default": "word"
+    },
+    "regexPattern": {
+      "title": "Regex filter",
+      "type": "string",
+      "description": "Optional case-insensitive Python regular expression applied to the post text, e.g. '\\$(BTC|ETH|SOL)\\b' or '(?:raised|series [abc])'.",
       "editor": "textfield"
     },
     "minViews": {
-      "title": "Minimum Views",
+      "title": "Minimum views",
       "type": "integer",
-      "description": "Optional minimum view count filter (e.g. 5000 to keep high-engagement posts only).",
+      "description": "Keep only posts with at least this many views (e.g. 5000 for high-engagement posts). 0 disables the filter.",
       "default": 0,
       "minimum": 0
     },
+    "sinceDate": {
+      "title": "Since date (UTC)",
+      "type": "string",
+      "description": "Stop reading a channel once posts are older than this date or timestamp, e.g. '2026-11-01' or '2026-11-28T00:00:00Z'.",
+      "editor": "textfield"
+    },
+    "sinceMessageId": {
+      "title": "Since message ID (manual cursor)",
+      "type": "integer",
+      "description": "Only return posts with an ID greater than this value. Message IDs are per channel, so use it with a single channel; for multi-channel monitors use incremental mode instead.",
+      "minimum": 0
+    },
     "compactLlmMode": {
-      "title": "Compact LLM / n8n Mode",
+      "title": "Compact output for LLMs and n8n",
       "type": "boolean",
-      "description": "When enabled, returns lean JSON fields (omits raw link lists and reaction breakdown arrays) to cut downstream LLM token usage by ~60%.",
-      "default": false
+      "description": "Return lean records (channel, ID, date, views, reactions, text, URL, media types, forwarded-from, matched keywords) without link lists and reaction breakdowns. Cuts downstream LLM tokens by roughly 60%.",
+      "default": false,
+      "sectionCaption": "Output and performance"
+    },
+    "channelConcurrency": {
+      "title": "Channels scanned in parallel",
+      "type": "integer",
+      "description": "How many channels are read at the same time (1-10). Higher values finish large monitor lists faster.",
+      "default": 4,
+      "minimum": 1,
+      "maximum": 10
     },
     "maxPagesPerChannel": {
-      "title": "Max History Pages Per Channel",
+      "title": "Max history pages per channel",
       "type": "integer",
-      "description": "Safety cap on pagination requests per channel (~20 raw messages per page).",
+      "description": "Safety cap on pagination requests per channel; each page holds about 20 posts.",
       "default": 25,
       "minimum": 1,
       "maximum": 200
     },
     "requestDelayMs": {
-      "title": "Delay Between Pages (ms)",
+      "title": "Delay between pages (ms)",
       "type": "integer",
-      "description": "Polite delay between pagination requests in milliseconds.",
+      "description": "Polite delay between pagination requests of the same channel, in milliseconds.",
       "default": 250,
       "minimum": 0,
       "maximum": 5000

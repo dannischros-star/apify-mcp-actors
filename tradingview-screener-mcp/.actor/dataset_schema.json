@@ -3,28 +3,272 @@
   "fields": {
     "type": "object",
     "properties": {
-      "symbol": { "type": "string" },
-      "ticker": { "type": "string" },
-      "name": { "type": "string" },
-      "exchange": { "type": "string" },
-      "market": { "type": "string" },
-      "close": { "type": ["number", "null"] },
-      "changePct": { "type": ["number", "null"] },
-      "volume": { "type": ["number", "null"] },
-      "relativeVolume10d": { "type": ["number", "null"] },
-      "marketCapUsd": { "type": ["number", "null"] },
-      "peRatioTtm": { "type": ["number", "null"] },
-      "rsi14": { "type": ["number", "null"] },
-      "macd": { "type": ["number", "null"] },
-      "recommendScore": { "type": ["number", "null"] },
-      "technicalRating": { "type": "string" },
-      "sector": { "type": ["string", "null"] },
-      "chartUrl": { "type": "string" }
+      "symbol": {
+        "type": "string"
+      },
+      "ticker": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "exchange": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "market": {
+        "type": "string"
+      },
+      "timeframe": {
+        "type": "string"
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "close": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "changePct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "changeAbs": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "volume": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "relativeVolume10d": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "avgVolume10d": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "marketCap": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "marketCapUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "peRatioTtm": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "dividendYieldPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "nextEarningsDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "beta1y": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "rsi14": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "macd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "macdSignal": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "sma20": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "sma50": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "sma200": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "ema20": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "adx14": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "atr14": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "volatilityDayPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "high52w": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "low52w": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "distanceFrom52wHighPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "gapPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "premarketChangePct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "recommendScore": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "technicalRating": {
+        "type": "string"
+      },
+      "perfWeekPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "perfMonthPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "perf3MonthPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "perf6MonthPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "perfYtdPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "perfYearPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "sector": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "industry": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "chartUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "trendSignals": {
+        "type": "array"
+      }
     }
   },
   "views": {
     "overview": {
-      "title": "TradingView Screened Symbols",
+      "title": "Screened symbols",
       "transformation": {
         "fields": [
           "symbol",
@@ -32,24 +276,71 @@
           "close",
           "changePct",
           "volume",
+          "relativeVolume10d",
           "rsi14",
           "technicalRating",
-          "marketCapUsd",
+          "marketCap",
+          "currency",
+          "distanceFrom52wHighPct",
+          "trendSignals",
           "chartUrl"
         ]
       },
       "display": {
         "component": "table",
         "properties": {
-          "symbol": { "label": "Symbol", "format": "text" },
-          "name": { "label": "Name", "format": "text" },
-          "close": { "label": "Price", "format": "number" },
-          "changePct": { "label": "Change %", "format": "number" },
-          "volume": { "label": "Volume", "format": "number" },
-          "rsi14": { "label": "RSI (14)", "format": "number" },
-          "technicalRating": { "label": "Tech Rating", "format": "text" },
-          "marketCapUsd": { "label": "Market Cap", "format": "number" },
-          "chartUrl": { "label": "Chart", "format": "link" }
+          "symbol": {
+            "label": "Symbol",
+            "format": "text"
+          },
+          "name": {
+            "label": "Name",
+            "format": "text"
+          },
+          "close": {
+            "label": "Price",
+            "format": "number"
+          },
+          "changePct": {
+            "label": "Change %",
+            "format": "number"
+          },
+          "volume": {
+            "label": "Volume",
+            "format": "number"
+          },
+          "relativeVolume10d": {
+            "label": "Rel. volume",
+            "format": "number"
+          },
+          "rsi14": {
+            "label": "RSI (14)",
+            "format": "number"
+          },
+          "technicalRating": {
+            "label": "Rating",
+            "format": "text"
+          },
+          "marketCap": {
+            "label": "Market cap",
+            "format": "number"
+          },
+          "currency": {
+            "label": "Currency",
+            "format": "text"
+          },
+          "distanceFrom52wHighPct": {
+            "label": "vs 52w high %",
+            "format": "number"
+          },
+          "trendSignals": {
+            "label": "Signals",
+            "format": "array"
+          },
+          "chartUrl": {
+            "label": "Chart",
+            "format": "link"
+          }
         }
       }
     }

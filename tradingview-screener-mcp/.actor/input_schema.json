@@ -1,134 +1,131 @@
 {
-  "title": "TradingView Technical Screener Input",
-  "description": "Screen stocks, crypto, or forex across global markets using real-time technical indicators (RSI, MACD, SMA, ADX, Strong Buy rating) and fundamentals.",
+  "title": "TradingView Stock, Crypto & Forex Screener Input",
+  "description": "Screen US and global stocks, crypto and forex with TradingView's public scanner: 15 ready-made strategies, intraday to monthly timeframes, technicals (RSI, MACD, SMA/EMA, ADX, ATR), fundamentals and an LLM-friendly trend summary for every symbol.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
     "market": {
       "title": "Market",
       "type": "string",
-      "description": "Target TradingView market universe.",
-      "enum": ["america", "crypto", "forex", "china", "hongkong", "japan", "uk", "germany", "india"],
-      "enumTitles": [
-        "US Stocks (NASDAQ / NYSE / AMEX)",
-        "Crypto Pairs",
-        "Forex Pairs",
-        "China A-Shares",
-        "Hong Kong Stocks",
-        "Japan Stocks",
-        "UK Stocks",
-        "Germany Stocks",
-        "India Stocks"
-      ],
+      "description": "Universe to screen. Market caps are reported in each market's own currency (see the 'currency' field).",
+      "editor": "select",
+      "enum": ["america", "crypto", "forex", "china", "hongkong", "japan", "uk", "germany", "india", "canada", "australia", "korea", "taiwan", "brazil", "france", "singapore"],
+      "enumTitles": ["US stocks (NASDAQ / NYSE / AMEX)", "Crypto pairs", "Forex pairs", "China A-shares", "Hong Kong", "Japan", "United Kingdom", "Germany", "India", "Canada", "Australia", "South Korea", "Taiwan", "Brazil", "France", "Singapore"],
       "default": "america",
-      "prefill": "america"
+      "prefill": "america",
+      "sectionCaption": "What to screen"
     },
     "preset": {
-      "title": "Strategy Preset",
+      "title": "Strategy preset",
       "type": "string",
-      "description": "Optional built-in screening strategy (can be combined with custom filters below).",
-      "enum": ["top_gainers", "top_losers", "unusual_volume", "oversold_rsi", "overbought_rsi", "value_large_cap", "strong_buy_momentum", "custom"],
-      "enumTitles": [
-        "Top Daily Gainers (Liquid)",
-        "Top Daily Losers (Liquid)",
-        "Unusual Relative Volume (>2x 10d avg)",
-        "Oversold RSI (<30, Liquid)",
-        "Overbought RSI (>70, Liquid)",
-        "Large-Cap Value (MCap >$10B, P/E 0–20)",
-        "Strong Buy Momentum (Rating >= 0.5)",
-        "Custom Filters Only"
-      ],
+      "description": "Built-in screen (can be combined with the filters below). Liquidity guards keep penny stocks and dead pairs out of every preset except 'Custom'.",
+      "editor": "select",
+      "enum": ["top_gainers", "top_losers", "unusual_volume", "oversold_rsi", "overbought_rsi", "new_52w_high", "new_52w_low", "golden_cross_trend", "macd_bullish", "strong_buy_momentum", "value_large_cap", "high_dividend", "earnings_this_week", "premarket_gainers", "custom"],
+      "enumTitles": ["Top gainers", "Top losers", "Unusual volume (>2x 10-day average)", "Oversold (RSI < 30)", "Overbought (RSI > 70)", "New 52-week high today", "New 52-week low today", "Uptrend: SMA50 > SMA200 and price > SMA50", "MACD turning up (MACD > signal, below zero)", "Strong Buy technical rating", "Large-cap value (> ~$10B, P/E 0-20)", "High dividend (> 4%, > ~$2B)", "Earnings in the next 7 days", "Premarket gainers (US only)", "Custom filters only"],
       "default": "top_gainers",
       "prefill": "top_gainers"
     },
+    "timeframe": {
+      "title": "Timeframe for technicals",
+      "type": "string",
+      "description": "Chart timeframe used for RSI, MACD, moving averages, ADX, ATR, rating and change %. Use 1h or 4h for intraday crypto and momentum alerts.",
+      "editor": "select",
+      "enum": ["1D", "4h", "1h", "15m", "5m", "1m", "1W", "1M"],
+      "enumTitles": ["1 day", "4 hours", "1 hour", "15 minutes", "5 minutes", "1 minute", "1 week", "1 month"],
+      "default": "1D"
+    },
     "symbols": {
-      "title": "Specific Symbols Lookup (Optional)",
+      "title": "Specific symbols (optional)",
       "type": "array",
-      "description": "Optional explicit tickers to inspect directly (e.g. ['NASDAQ:AAPL', 'NASDAQ:NVDA', 'BINANCE:BTCUSDT']). Overrides preset filters when non-empty.",
+      "description": "Look up specific symbols instead of running a screen, e.g. ['AAPL', 'NVDA', 'BRK.B'] or exchange-qualified ['NASDAQ:AAPL', 'BINANCE:BTCUSDT']. Overrides the preset when filled.",
       "editor": "stringList",
       "default": [],
       "items": {
         "type": "string"
       }
     },
+    "maxResults": {
+      "title": "Max symbols",
+      "type": "integer",
+      "description": "Maximum number of symbols returned (and charged), 1-500.",
+      "default": 15,
+      "prefill": 15,
+      "minimum": 1,
+      "maximum": 500
+    },
     "exchange": {
-      "title": "Exchange Filter (Optional)",
+      "title": "Exchange",
       "type": "string",
-      "description": "Filter by exchange (e.g. 'NASDAQ', 'NYSE', 'BINANCE', 'COINBASE').",
-      "editor": "textfield"
+      "description": "Optional exchange filter, e.g. 'NASDAQ', 'NYSE', 'BINANCE', 'COINBASE'.",
+      "editor": "textfield",
+      "sectionCaption": "Filters"
     },
     "sector": {
-      "title": "Sector Filter (Stocks)",
+      "title": "Sector (stocks)",
       "type": "string",
-      "description": "Optional sector name (e.g. 'Electronic Technology', 'Technology Services', 'Finance', 'Health Technology').",
+      "description": "Optional TradingView sector, e.g. 'Electronic Technology', 'Technology Services', 'Finance', 'Health Technology'.",
       "editor": "textfield"
     },
     "minMarketCapUsd": {
-      "title": "Min Market Cap (USD)",
+      "title": "Min market cap (approx. USD)",
       "type": "number",
-      "description": "Minimum market cap in USD (e.g. 1000000000 for $1B+).",
+      "description": "Minimum market capitalization in US dollars (converted with an approximate FX rate for non-US markets), e.g. 1000000000 for $1B+.",
       "minimum": 0
     },
     "minVolume": {
-      "title": "Min Daily Volume",
+      "title": "Min daily volume",
       "type": "number",
-      "description": "Minimum daily traded volume.",
+      "description": "Minimum traded volume (shares or units). Overrides the default liquidity guard.",
       "minimum": 0
     },
     "minPrice": {
-      "title": "Min Price",
+      "title": "Min price",
       "type": "number",
-      "description": "Optional minimum last traded price filter.",
+      "description": "Minimum last price in the market's currency.",
       "minimum": 0
     },
     "maxPrice": {
-      "title": "Max Price",
+      "title": "Max price",
       "type": "number",
-      "description": "Optional maximum last traded price filter.",
+      "description": "Maximum last price in the market's currency.",
       "minimum": 0
     },
     "minRsi": {
       "title": "Min RSI (14)",
       "type": "number",
-      "description": "Optional minimum 14-period Relative Strength Index (0–100).",
+      "description": "Minimum 14-period RSI on the selected timeframe (0-100).",
       "minimum": 0,
       "maximum": 100
     },
     "maxRsi": {
       "title": "Max RSI (14)",
       "type": "number",
-      "description": "Optional maximum 14-period Relative Strength Index (0–100).",
+      "description": "Maximum 14-period RSI on the selected timeframe (0-100).",
       "minimum": 0,
       "maximum": 100
     },
     "maxPeRatio": {
-      "title": "Max P/E Ratio (TTM)",
+      "title": "Max P/E (TTM)",
       "type": "number",
-      "description": "Optional maximum trailing 12-month Price/Earnings ratio (stocks only).",
+      "description": "Maximum trailing price/earnings ratio (stocks only).",
       "minimum": 0
     },
     "sortBy": {
-      "title": "Sort Field",
+      "title": "Sort by",
       "type": "string",
-      "description": "Indicator or metric used to order screened results.",
-      "enum": ["change", "volume", "relative_volume_10d_calc", "market_cap_basic", "RSI", "Recommend.All", "price_earnings_ttm"],
-      "default": "change"
+      "description": "Override the preset's ordering. Technical fields follow the selected timeframe.",
+      "editor": "select",
+      "enum": ["change", "volume", "relative_volume_10d_calc", "market_cap_basic", "RSI", "Recommend.All", "price_earnings_ttm", "dividend_yield_recent", "Perf.1M", "Perf.YTD", "Volatility.D"],
+      "enumTitles": ["Change %", "Volume", "Relative volume", "Market cap", "RSI", "Technical rating", "P/E", "Dividend yield", "1-month performance", "YTD performance", "Daily volatility"],
+      "sectionCaption": "Sorting"
     },
     "sortOrder": {
-      "title": "Sort Order",
+      "title": "Sort order",
       "type": "string",
-      "description": "Sort direction ('desc' for highest first, 'asc' for lowest first).",
+      "description": "'desc' for highest first, 'asc' for lowest first.",
+      "editor": "select",
       "enum": ["desc", "asc"],
       "default": "desc"
-    },
-    "maxResults": {
-      "title": "Max Symbols",
-      "type": "integer",
-      "description": "Maximum number of screened symbols to return and charge (1–500).",
-      "default": 15,
-      "prefill": 15,
-      "minimum": 1,
-      "maximum": 500
     }
   },
   "required": ["market"]

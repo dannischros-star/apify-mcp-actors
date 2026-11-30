@@ -17,6 +17,11 @@
       "type": "string",
       "title": "Scan Summary & Per-Platform Stats",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    },
+    "discrepancies": {
+      "type": "string",
+      "title": "Discrepancies & arbitrage view",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=discrepancies"
     }
   }
 }

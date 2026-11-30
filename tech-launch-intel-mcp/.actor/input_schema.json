@@ -1,75 +1,93 @@
 {
-  "title": "Tech Launch Intel MCP Input",
-  "description": "Aggregate real-time tech launches, breakout GitHub repos, Hacker News discussions, Hugging Face Daily Papers, and Dev.to articles.",
+  "title": "AI & Dev Trend Radar Input",
+  "description": "One balanced feed of breakout developer and AI signals from Hacker News, GitHub, Hugging Face Daily Papers, Dev.to and Lobsters. Scores are normalized within each source so no single source drowns the rest.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
     "query": {
-      "title": "Topic or Keyword (Optional)",
+      "title": "Topic or keyword",
       "type": "string",
-      "description": "Optional topic/keyword to search across sources (e.g. 'MCP', 'AI agent', 'Rust', 'local LLM'). Leave empty to fetch overall trending signals.",
+      "description": "Optional topic, e.g. 'MCP', 'AI agent', 'Rust', 'local LLM', 'vector database'. Leave empty for overall trending signals.",
       "editor": "textfield",
       "default": "AI agent",
-      "prefill": "AI agent"
+      "prefill": "AI agent",
+      "sectionCaption": "What to track"
     },
     "sources": {
-      "title": "Signal Sources",
+      "title": "Sources",
       "type": "array",
-      "description": "Developer & AI signal sources to query in parallel. Supported values: hackernews, github, huggingface_papers, devto.",
-      "editor": "stringList",
-      "default": ["hackernews", "github", "huggingface_papers", "devto"],
-      "prefill": ["hackernews", "github", "huggingface_papers", "devto"]
+      "description": "Sources queried in parallel.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["hackernews", "github", "huggingface_papers", "devto", "lobsters"],
+        "enumTitles": ["Hacker News (Algolia)", "GitHub (new repos by stars)", "Hugging Face Daily Papers", "Dev.to articles", "Lobsters"]
+      },
+      "default": ["hackernews", "github", "huggingface_papers", "devto", "lobsters"],
+      "prefill": ["hackernews", "github", "huggingface_papers", "devto", "lobsters"]
     },
     "lookbackDays": {
-      "title": "Lookback Window (Days)",
+      "title": "Lookback window (days)",
       "type": "integer",
-      "description": "Only include newly created/published items within the past N days (1 to 365).",
+      "description": "Only items created or published within the past N days (1-365). Hugging Face Daily Papers are collected for up to the last 7 days.",
       "default": 14,
       "minimum": 1,
       "maximum": 365
     },
-    "minScore": {
-      "title": "Minimum Score (Points / Stars / Upvotes)",
-      "type": "integer",
-      "description": "Filter out low-engagement signals whose score (HN points, GitHub stars, HF upvotes, or Dev.to reactions) is below this threshold.",
-      "default": 0,
-      "minimum": 0
-    },
-    "githubLanguage": {
-      "title": "GitHub Language Filter (Optional)",
-      "type": "string",
-      "description": "Optional programming language filter applied to GitHub repository search (e.g. 'python', 'typescript', 'rust').",
-      "editor": "textfield",
-      "default": ""
-    },
-    "devtoTag": {
-      "title": "Dev.to Tag Filter (Optional)",
-      "type": "string",
-      "description": "Optional Dev.to tag filter (e.g. 'ai', 'python', 'webdev', 'opensource').",
-      "editor": "textfield",
-      "default": ""
-    },
-    "sortBy": {
-      "title": "Sort Signals By",
-      "type": "string",
-      "description": "Ordering applied to the unified output stream.",
-      "editor": "select",
-      "enum": ["score", "newest", "comments"],
-      "enumTitles": ["Highest Score / Stars", "Newest Published", "Most Comments"],
-      "default": "score"
-    },
     "maxResults": {
-      "title": "Max Results",
+      "title": "Max results",
       "type": "integer",
-      "description": "Maximum number of normalized tech signals to return (1 to 200).",
+      "description": "Maximum number of signals returned (and charged), 1-200.",
       "default": 30,
       "minimum": 1,
       "maximum": 200
     },
-    "githubToken": {
-      "title": "GitHub Token (Optional)",
+    "sortBy": {
+      "title": "Sort by",
       "type": "string",
-      "description": "Optional personal access token to increase GitHub Search API rate limits from 10 to 30 requests/minute.",
+      "description": "'Score' ranks by the balanced 0-100 normalizedScore (or by raw points/stars when balancing is off). 'Velocity' ranks by points/stars gained per day since publication, the best breakout detector.",
+      "editor": "select",
+      "enum": ["score", "velocity", "newest", "comments"],
+      "enumTitles": ["Score (balanced)", "Velocity (per day)", "Newest", "Most comments"],
+      "default": "score",
+      "sectionCaption": "Ranking"
+    },
+    "balanceSources": {
+      "title": "Balance sources",
+      "type": "boolean",
+      "description": "Rank by a per-source normalized score (60% percentile of points/stars, 40% percentile of velocity, shrunk for tiny samples) instead of raw numbers, so 1,500 GitHub stars do not bury a 300-point Hacker News launch.",
+      "default": true
+    },
+    "mergeCrossSource": {
+      "title": "Merge the same link across sources",
+      "type": "boolean",
+      "description": "When a repo, paper or article appears on several sources (e.g. a GitHub repo that is also on the Hacker News front page) it is returned once with an 'alsoOn' list and a confirmation boost.",
+      "default": true
+    },
+    "minScore": {
+      "title": "Minimum raw score",
+      "type": "integer",
+      "description": "Drop items whose raw score (HN points, GitHub stars, HF upvotes, Dev.to reactions, Lobsters score) is below this value.",
+      "default": 0,
+      "minimum": 0,
+      "sectionCaption": "Filters"
+    },
+    "githubLanguage": {
+      "title": "GitHub language",
+      "type": "string",
+      "description": "Optional language filter for GitHub, e.g. 'python', 'typescript', 'rust'.",
+      "editor": "textfield"
+    },
+    "devtoTag": {
+      "title": "Dev.to tag",
+      "type": "string",
+      "description": "Optional Dev.to tag, e.g. 'ai', 'python', 'webdev', 'opensource'.",
+      "editor": "textfield"
+    },
+    "githubToken": {
+      "title": "GitHub token (optional)",
+      "type": "string",
+      "description": "Optional personal access token (no scopes needed) to raise GitHub search limits for frequent schedules.",
       "editor": "textfield",
       "isSecret": true
     }

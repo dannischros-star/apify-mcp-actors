@@ -3,31 +3,89 @@
   "fields": {
     "type": "object",
     "properties": {
-      "source": { "type": "string" },
-      "signalType": { "type": "string" },
-      "id": { "type": "string" },
-      "title": { "type": "string" },
-      "summary": { "type": ["string", "null"] },
-      "author": { "type": ["string", "null"] },
-      "score": { "type": "integer" },
-      "commentCount": { "type": "integer" },
-      "tags": { "type": "array" },
-      "publishedAt": { "type": ["string", "null"] },
-      "url": { "type": "string" },
-      "discussionUrl": { "type": ["string", "null"] }
+      "source": {
+        "type": "string"
+      },
+      "signalType": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "summary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "author": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "score": {
+        "type": "integer"
+      },
+      "commentCount": {
+        "type": "integer"
+      },
+      "tags": {
+        "type": "array"
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "url": {
+        "type": "string"
+      },
+      "discussionUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "normalizedScore": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "velocityPerDay": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "ageHours": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "alsoOn": {
+        "type": "array"
+      }
     }
   },
   "views": {
     "overview": {
-      "title": "Tech & AI Launch Signals",
+      "title": "Trending signals",
       "transformation": {
         "fields": [
           "source",
-          "signalType",
           "title",
+          "normalizedScore",
           "score",
+          "velocityPerDay",
           "commentCount",
-          "author",
+          "alsoOn",
           "publishedAt",
           "url"
         ]
@@ -35,14 +93,42 @@
       "display": {
         "component": "table",
         "properties": {
-          "source": { "label": "Source", "format": "text" },
-          "signalType": { "label": "Type", "format": "text" },
-          "title": { "label": "Title", "format": "text" },
-          "score": { "label": "Score / Stars", "format": "number" },
-          "commentCount": { "label": "Comments", "format": "number" },
-          "author": { "label": "Author / Org", "format": "text" },
-          "publishedAt": { "label": "Published", "format": "text" },
-          "url": { "label": "Link", "format": "link" }
+          "source": {
+            "label": "Source",
+            "format": "text"
+          },
+          "title": {
+            "label": "Title",
+            "format": "text"
+          },
+          "score": {
+            "label": "Score / Stars",
+            "format": "number"
+          },
+          "commentCount": {
+            "label": "Comments",
+            "format": "number"
+          },
+          "publishedAt": {
+            "label": "Published",
+            "format": "text"
+          },
+          "url": {
+            "label": "Link",
+            "format": "link"
+          },
+          "normalizedScore": {
+            "label": "Balanced score",
+            "format": "number"
+          },
+          "velocityPerDay": {
+            "label": "Velocity / day",
+            "format": "number"
+          },
+          "alsoOn": {
+            "label": "Also on",
+            "format": "array"
+          }
         }
       }
     }

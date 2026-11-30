@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import httpx
 
-VALID_SOURCES = ("hackernews", "github", "huggingface_papers", "devto")
+VALID_SOURCES = ("hackernews", "github", "huggingface_papers", "devto", "lobsters")
+SHRINK_K = 5.0
 
 
 def _matches_query(text: str, query: str) -> bool:
@@ -112,12 +114,133 @@ def parse_devto_article(art: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def parse_lobsters_story(item: dict[str, Any]) -> dict[str, Any]:
+    url = str(item.get("url") or item.get("short_id_url") or "")
+    return {
+        "source": "lobsters",
+        "signalType": "story",
+        "id": str(item.get("short_id") or ""),
+        "title": str(item.get("title") or "").strip(),
+        "summary": (item.get("description_plain") or "").strip()[:400] or None,
+        "author": item.get("submitter_user") if isinstance(item.get("submitter_user"), str) else (item.get("submitter_user") or {}).get("username"),
+        "score": int(item.get("score") or 0),
+        "commentCount": int(item.get("comment_count") or 0),
+        "tags": [str(t) for t in (item.get("tags") or [])][:6],
+        "publishedAt": item.get("created_at"),
+        "url": url or str(item.get("comments_url") or ""),
+        "discussionUrl": item.get("comments_url") or item.get("short_id_url"),
+    }
+
+
+def canonical_url(url: str | None) -> str | None:
+    """Normalize URLs so the same repo/paper/article is recognized across sources."""
+    if not url:
+        return None
+    u = str(url).strip().lower()
+    u = re.sub(r"^https?://", "", u)
+    u = re.sub(r"^www\.", "", u)
+    u = u.split("#", 1)[0]
+    u = re.sub(r"[?&](utm_[^=&]+|ref|source)=[^&]*", "", u).rstrip("?&")
+    m = re.match(r"^github\.com/([^/]+)/([^/?#]+)", u)
+    if m:
+        return f"github.com/{m.group(1)}/{m.group(2).removesuffix('.git')}"
+    m = re.match(r"^(?:arxiv\.org/(?:abs|pdf)/|huggingface\.co/papers/)(\d{4}\.\d{4,5})", u)
+    if m:
+        return f"arxiv:{m.group(1)}"
+    return u.rstrip("/") or None
+
+
+def _age_hours(published: Any, now: datetime) -> float | None:
+    if not published:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(published).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return max(0.0, (now - dt).total_seconds() / 3600.0)
+
+
+def _percentiles(values: list[float]) -> list[float]:
+    """Average-rank percentile in [0, 1] (ties share a rank); a single value maps to 1.0."""
+    n = len(values)
+    if n == 0:
+        return []
+    if n == 1:
+        return [1.0]
+    order = sorted(range(n), key=lambda i: values[i])
+    ranks = [0.0] * n
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and values[order[j + 1]] == values[order[i]]:
+            j += 1
+        avg = (i + j) / 2.0
+        for k in range(i, j + 1):
+            ranks[order[k]] = avg
+        i = j + 1
+    return [r / (n - 1) for r in ranks]
+
+
+def score_signals(rows: list[dict[str, Any]], *, now: datetime | None = None) -> None:
+    """Add velocityPerDay, ageHours and a per-source normalizedScore (0-100) to every row in place.
+
+    normalizedScore = 100 * (0.6 * percentile of raw score + 0.4 * percentile of velocity), computed within each
+    source, so 1,500 GitHub stars and 300 HN points are compared by how exceptional they are for their source.
+    """
+    now = now or datetime.now(timezone.utc)
+    by_src: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        age = _age_hours(r.get("publishedAt"), now)
+        r["ageHours"] = round(age, 1) if age is not None else None
+        r["velocityPerDay"] = round((r.get("score") or 0) / max(age if age is not None else 24.0, 2.0) * 24.0, 2)
+        by_src.setdefault(str(r.get("source")), []).append(r)
+    for src_rows in by_src.values():
+        n = len(src_rows)
+        # Shrink toward the median for small samples so "best of 2" is not treated like "best of 50".
+        shrink = lambda p: (n * p + SHRINK_K * 0.5) / (n + SHRINK_K)  # noqa: E731
+        p_score = _percentiles([float(r.get("score") or 0) for r in src_rows])
+        p_vel = _percentiles([float(r.get("velocityPerDay") or 0) for r in src_rows])
+        for r, ps, pv in zip(src_rows, p_score, p_vel):
+            r["normalizedScore"] = round(100.0 * (0.6 * shrink(ps) + 0.4 * shrink(pv)), 1)
+
+
+def merge_cross_source(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collapse the same URL seen on several sources into one signal with an `alsoOn` list and a confirmation boost."""
+    groups: dict[str, list[dict[str, Any]]] = {}
+    singles: list[dict[str, Any]] = []
+    for r in rows:
+        key = canonical_url(r.get("url"))
+        if key and r.get("source") != "devto":
+            groups.setdefault(key, []).append(r)
+        else:
+            singles.append(r)
+    out: list[dict[str, Any]] = list(singles)
+    for grp in groups.values():
+        grp.sort(key=lambda r: (r.get("normalizedScore") or 0.0), reverse=True)
+        primary = dict(grp[0])
+        others = [g for g in grp[1:] if g.get("source") != primary.get("source")]
+        primary["alsoOn"] = [
+            {"source": g.get("source"), "score": g.get("score"), "commentCount": g.get("commentCount"),
+             "discussionUrl": g.get("discussionUrl") or g.get("url")}
+            for g in others
+        ]
+        if others and primary.get("normalizedScore") is not None:
+            primary["normalizedScore"] = round(min(100.0, primary["normalizedScore"] + 10.0 * len(others)), 1)
+        out.append(primary)
+    for r in out:
+        r.setdefault("alsoOn", [])
+    return out
+
+
 def filter_and_sort_signals(
     rows: list[dict[str, Any]],
     *,
     min_score: int = 0,
     sort_by: str = "score",
     max_results: int = 30,
+    balance_sources: bool = False,
 ) -> list[dict[str, Any]]:
     seen: set[tuple[str, str]] = set()
     filtered: list[dict[str, Any]] = []
@@ -134,6 +257,10 @@ def filter_and_sort_signals(
         filtered.sort(key=lambda r: str(r.get("publishedAt") or ""), reverse=True)
     elif sort_by == "comments":
         filtered.sort(key=lambda r: (r.get("commentCount") or 0, r.get("score") or 0), reverse=True)
+    elif sort_by == "velocity":
+        filtered.sort(key=lambda r: (r.get("velocityPerDay") or 0.0, r.get("score") or 0), reverse=True)
+    elif balance_sources:
+        filtered.sort(key=lambda r: (r.get("normalizedScore") or 0.0, r.get("velocityPerDay") or 0.0), reverse=True)
     else:
         filtered.sort(key=lambda r: (r.get("score") or 0, r.get("commentCount") or 0), reverse=True)
     return filtered[:max_results]
@@ -222,23 +349,76 @@ async def fetch_github(
 
 
 async def fetch_huggingface_papers(
-    client: httpx.AsyncClient, *, query: str, limit: int
+    client: httpx.AsyncClient, *, query: str, limit: int, lookback_days: int = 1
 ) -> tuple[list[dict[str, Any]], str | None]:
-    resp = await _get_with_retries(
-        client, "https://huggingface.co/api/daily_papers", params={"limit": min(max(limit * 2, 30), 100)}
-    )
-    if resp is None:
-        return [], "network_error"
-    if resp.status_code != 200:
-        return [], f"http_{resp.status_code}"
-    items = resp.json()
-    if not isinstance(items, list):
-        return [], "unexpected_payload"
-    parsed = [parse_hf_paper(it) for it in items if isinstance(it, dict)]
+    """Query -> HF paper search (filtered to the lookback window); no query -> Daily Papers for each recent day."""
+    searched: list[dict[str, Any]] = []
     if query:
-        matched = [r for r in parsed if _matches_query(f"{r['title']} {r.get('summary') or ''}", query)]
-        return matched, None
-    return parsed, None
+        resp = await _get_with_retries(client, "https://huggingface.co/api/papers/search", params={"q": query})
+        if resp is not None and resp.status_code == 200 and isinstance(resp.json(), list):
+            parsed = [parse_hf_paper(it) for it in resp.json() if isinstance(it, dict)]
+            now = datetime.now(timezone.utc)
+            searched = [r for r in parsed if (_age_hours(r.get("publishedAt"), now) or 1e9) <= lookback_days * 24]
+    days = [(datetime.now(timezone.utc) - timedelta(days=d)).strftime("%Y-%m-%d") for d in range(min(max(lookback_days, 1), 7))]
+    resps = await asyncio.gather(
+        *(_get_with_retries(client, "https://huggingface.co/api/daily_papers", params={"date": d, "limit": 100}) for d in days),
+        return_exceptions=True,
+    )
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    errors = 0
+    for resp in resps:
+        if isinstance(resp, BaseException) or resp is None or resp.status_code != 200:
+            errors += 1
+            continue
+        items = resp.json()
+        for it in items if isinstance(items, list) else []:
+            if isinstance(it, dict):
+                rec = parse_hf_paper(it)
+                if rec["id"] not in seen:
+                    seen.add(rec["id"])
+                    out.append(rec)
+    out = [r for r in out if (_age_hours(r.get("publishedAt"), datetime.now(timezone.utc)) or 0) <= max(lookback_days, 1) * 24 + 48]
+    if query:
+        out = [r for r in out if _matches_query(f"{r['title']} {r.get('summary') or ''}", query)]
+        known = {r["id"] for r in out}
+        out += [r for r in searched if r["id"] not in known]
+    if not out and errors:
+        return [], "network_error"
+    return out[: max(limit, 15)] if query else out, None
+
+
+async def fetch_lobsters(
+    client: httpx.AsyncClient, *, query: str, lookback_days: int, limit: int
+) -> tuple[list[dict[str, Any]], str | None]:
+    resps = await asyncio.gather(
+        _get_with_retries(client, "https://lobste.rs/hottest.json"),
+        _get_with_retries(client, "https://lobste.rs/newest.json"),
+        return_exceptions=True,
+    )
+    now = datetime.now(timezone.utc)
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for resp in resps:
+        if isinstance(resp, BaseException) or resp is None or resp.status_code != 200:
+            continue
+        data = resp.json()
+        for it in data if isinstance(data, list) else []:
+            if not isinstance(it, dict):
+                continue
+            rec = parse_lobsters_story(it)
+            if rec["id"] in seen:
+                continue
+            seen.add(rec["id"])
+            age = _age_hours(rec.get("publishedAt"), now)
+            if age is not None and age > lookback_days * 24:
+                continue
+            if query and not _matches_query(f"{rec['title']} {' '.join(rec.get('tags') or [])}", query):
+                continue
+            out.append(rec)
+    if not out and all(isinstance(r, BaseException) or r is None or getattr(r, "status_code", 0) != 200 for r in resps):
+        return [], "network_error"
+    return out[: max(limit, 15)], None
 
 
 async def fetch_devto(

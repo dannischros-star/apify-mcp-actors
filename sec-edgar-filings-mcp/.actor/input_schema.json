@@ -1,98 +1,217 @@
 {
-  "title": "SEC EDGAR Filings & Form D Funding Input",
-  "description": "Query official SEC EDGAR filings, Form D startup funding rounds (with parsed XML offering amounts & executives), XBRL financials, or full-text filing search.",
+  "title": "SEC EDGAR Form D, Insider Trades & Financials Input",
+  "description": "Official SEC EDGAR data as clean JSON: new Form D funding rounds (amounts, industry, executives), Form 4 insider buys and sells with dollar values, company filings, full-text search and XBRL financial statements. Uses only SEC's free public APIs within its fair-access rate limit.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
     "mode": {
-      "title": "Query Mode",
+      "title": "What to fetch",
       "type": "string",
-      "description": "Choose what to extract from SEC EDGAR.",
-      "enum": ["form_d_funding", "company_filings", "company_financials", "fulltext_search"],
+      "description": "Choose the dataset. Every returned record is one charged 'sec-record' event.",
+      "editor": "select",
+      "enum": [
+        "form_d_funding",
+        "insider_trades",
+        "company_filings",
+        "company_financials",
+        "fulltext_search"
+      ],
       "enumTitles": [
-        "Form D Startup Funding Tracker (with USD amounts & executives)",
-        "Company Filings (10-K, 10-Q, 8-K, Form 4, 13F-HR)",
-        "Company XBRL Financial Statements (Revenue, Net Income, EPS, Cash)",
-        "Full-Text SEC Filings Search (EFTS)"
+        "Form D funding rounds (startups raising money)",
+        "Form 4 insider trades (buys and sells with $ value)",
+        "Company filings (10-K, 10-Q, 8-K with item labels, ...)",
+        "Company financials from XBRL (annual or quarterly)",
+        "Full-text search of all filings"
       ],
       "default": "form_d_funding",
-      "prefill": "form_d_funding"
+      "prefill": "form_d_funding",
+      "sectionCaption": "What to fetch"
     },
     "query": {
-      "title": "Search Keyword / Query",
+      "title": "Keyword (Form D and full-text modes)",
       "type": "string",
-      "description": "Used in 'form_d_funding' and 'fulltext_search' modes (e.g. 'AI', 'robotics', 'quantum', or leave blank for all recent Form D filings).",
+      "description": "Keyword or phrase searched in filing text, e.g. 'AI', 'robotics', 'quantum', 'GLP-1'. Leave empty in Form D mode to get every recent round.",
+      "editor": "textfield",
       "default": "AI",
-      "prefill": "AI",
-      "editor": "textfield"
+      "prefill": "AI"
     },
     "tickerOrCik": {
-      "title": "Ticker or CIK",
+      "title": "Ticker or CIK (company modes)",
       "type": "string",
-      "description": "Used in 'company_filings' and 'company_financials' modes (e.g. 'AAPL', 'NVDA', or '0000320193').",
+      "description": "Company ticker or CIK for company filings, financials and per-company insider trades, e.g. 'NVDA', 'AAPL' or '0000320193'. Leave empty in insider mode to scan insider trades across the whole market.",
+      "editor": "textfield",
       "default": "AAPL",
-      "prefill": "AAPL",
-      "editor": "textfield"
-    },
-    "forms": {
-      "title": "SEC Form Types",
-      "type": "array",
-      "description": "Form types to filter (e.g. ['10-K', '10-Q', '8-K', '4', '13F-HR']). Defaults to ['D', 'D/A'] for form_d_funding and ['10-K', '10-Q', '8-K'] for company_filings.",
-      "editor": "stringList",
-      "default": [],
-      "items": {
-        "type": "string"
-      }
-    },
-    "lookbackDays": {
-      "title": "Lookback Days (when startDate omitted)",
-      "type": "integer",
-      "description": "Number of recent days to search in form_d_funding or fulltext_search when startDate is blank.",
-      "default": 30,
-      "minimum": 1,
-      "maximum": 3650
-    },
-    "startDate": {
-      "title": "Start Date (YYYY-MM-DD)",
-      "type": "string",
-      "description": "Optional start filing date filter (overrides lookbackDays).",
-      "editor": "textfield"
-    },
-    "endDate": {
-      "title": "End Date (YYYY-MM-DD)",
-      "type": "string",
-      "description": "Optional end filing date filter (defaults to today UTC).",
-      "editor": "textfield"
-    },
-    "parseFormDXml": {
-      "title": "Parse Form D XML (Amounts & Executives)",
-      "type": "boolean",
-      "description": "In form_d_funding mode, fetch each filing's official primary_doc.xml to extract exact totalOfferingAmountUsd, totalAmountSoldUsd, industryGroup, investors count, and executive names.",
-      "default": true
-    },
-    "minOfferingUsd": {
-      "title": "Minimum Offering Amount (USD)",
-      "type": "number",
-      "description": "Optional filter in form_d_funding mode: only return and charge filings where totalOfferingAmountUsd or totalAmountSoldUsd >= this value (e.g. 1000000 for $1M+ rounds).",
-      "default": 0,
-      "minimum": 0
-    },
-    "fiscalPeriod": {
-      "title": "Financials Period",
-      "type": "string",
-      "description": "Used in company_financials mode.",
-      "enum": ["annual", "quarterly", "all"],
-      "default": "annual"
+      "prefill": "AAPL"
     },
     "maxResults": {
-      "title": "Max Results",
+      "title": "Max records",
       "type": "integer",
-      "description": "Maximum number of records to return and charge (1–500).",
+      "description": "Maximum number of records returned (and charged), 1-500.",
       "default": 10,
       "prefill": 10,
       "minimum": 1,
       "maximum": 500
+    },
+    "lookbackDays": {
+      "title": "Lookback days",
+      "type": "integer",
+      "description": "How many recent days to cover when no start date is set (Form D, insider trades, full-text search).",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 3650,
+      "sectionCaption": "Date range"
+    },
+    "startDate": {
+      "title": "Start date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional filing date lower bound; overrides the lookback.",
+      "editor": "textfield"
+    },
+    "endDate": {
+      "title": "End date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional filing date upper bound (defaults to today, UTC).",
+      "editor": "textfield"
+    },
+    "excludePooledFunds": {
+      "title": "Exclude pooled investment funds (Form D)",
+      "type": "boolean",
+      "description": "Drops hedge, private equity, venture and real-estate fund vehicles, which are the majority of Form D filings, so you see operating companies that are actually raising rounds.",
+      "default": true,
+      "sectionCaption": "Form D filters"
+    },
+    "minOfferingUsd": {
+      "title": "Minimum round size (USD)",
+      "type": "number",
+      "description": "Only return rounds whose offering or sold amount is at least this value, e.g. 1000000 for $1M+ rounds.",
+      "default": 0,
+      "minimum": 0
+    },
+    "industryGroups": {
+      "title": "Industry groups (Form D)",
+      "type": "array",
+      "description": "Optional exact Form D industry groups to keep, e.g. 'Other Technology', 'Biotechnology', 'Pharmaceuticals', 'Health Care', 'Energy'. Leave empty for all.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excludeIndustryGroups": {
+      "title": "Exclude industry groups (Form D)",
+      "type": "array",
+      "description": "Form D industry groups to drop. The default removes real-estate syndications and investment vehicles ('Investing', 'Other Real Estate', 'REITS and Finance', 'Residential', 'Commercial') so the feed shows operating companies. Clear the list to keep everything.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "Investing",
+        "Other Real Estate",
+        "REITS and Finance",
+        "Residential",
+        "Commercial"
+      ]
+    },
+    "parseFormDXml": {
+      "title": "Parse Form D details",
+      "type": "boolean",
+      "description": "Fetch each filing's primary_doc.xml to extract offering and sold amounts, industry, investors count, revenue range and executives. Needed for the filters above.",
+      "default": true
+    },
+    "transactionCodes": {
+      "title": "Insider transaction types",
+      "type": "array",
+      "description": "Form 4 transaction codes to keep. P = open-market purchase (the classic insider-buying signal), S = open-market sale, A = grant, M = option exercise, F = tax withholding, G = gift.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "P",
+          "S",
+          "A",
+          "M",
+          "F",
+          "G",
+          "D",
+          "C",
+          "X",
+          "J"
+        ],
+        "enumTitles": [
+          "P - Open-market purchase",
+          "S - Open-market sale",
+          "A - Grant or award",
+          "M - Option exercise",
+          "F - Tax withholding",
+          "G - Gift",
+          "D - Disposition to issuer",
+          "C - Conversion",
+          "X - In-the-money exercise",
+          "J - Other"
+        ]
+      },
+      "default": [
+        "P",
+        "S"
+      ],
+      "sectionCaption": "Insider trade filters"
+    },
+    "minTransactionValueUsd": {
+      "title": "Minimum transaction value (USD)",
+      "type": "number",
+      "description": "Only return transactions worth at least this much (shares x price), e.g. 100000.",
+      "default": 0,
+      "minimum": 0
+    },
+    "includeDerivative": {
+      "title": "Include derivative transactions",
+      "type": "boolean",
+      "description": "Also return option and warrant transactions from the derivative table.",
+      "default": false
+    },
+    "maxFilingsToScan": {
+      "title": "Max Form 4 filings to scan",
+      "type": "integer",
+      "description": "Upper bound on Form 4 documents read per run (about 8 per second). A market-wide daily scan of 150-300 filings takes 20-40 seconds.",
+      "default": 150,
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "forms": {
+      "title": "Form types (filings and full-text modes)",
+      "type": "array",
+      "description": "Form types to include, e.g. ['10-K', '10-Q', '8-K', 'S-1', '13F-HR']. Defaults to 10-K, 10-Q and 8-K in company filings mode and to D in Form D mode.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "sectionCaption": "Filings and financials"
+    },
+    "fiscalPeriod": {
+      "title": "Financials period",
+      "type": "string",
+      "description": "Annual statements, true 3-month quarters, or both. Values come from SEC's calendar frames, so restated and year-to-date figures are never mixed in.",
+      "editor": "select",
+      "enum": [
+        "annual",
+        "quarterly",
+        "all"
+      ],
+      "enumTitles": [
+        "Annual",
+        "Quarterly (3-month)",
+        "Both"
+      ],
+      "default": "annual"
+    },
+    "contactEmail": {
+      "title": "Contact email for SEC User-Agent (optional)",
+      "type": "string",
+      "description": "SEC asks automated clients to declare a contact email in the User-Agent. Add yours for high-volume use; otherwise a generic contact is used.",
+      "editor": "textfield"
     }
   },
-  "required": ["mode"]
+  "required": [
+    "mode"
+  ]
 }

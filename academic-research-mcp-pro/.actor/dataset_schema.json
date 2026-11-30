@@ -3,26 +3,164 @@
   "fields": {
     "type": "object",
     "properties": {
-      "title": { "type": "string" },
-      "doi": { "type": ["string", "null"] },
-      "arxivId": { "type": ["string", "null"] },
-      "pmid": { "type": ["string", "null"] },
-      "year": { "type": ["integer", "null"] },
-      "publishedDate": { "type": ["string", "null"] },
-      "authors": { "type": "array" },
-      "venue": { "type": ["string", "null"] },
-      "citations": { "type": ["integer", "null"] },
-      "isOpenAccess": { "type": "boolean" },
-      "pdfUrl": { "type": ["string", "null"] },
-      "url": { "type": ["string", "null"] },
-      "abstract": { "type": ["string", "null"] },
-      "topics": { "type": "array" },
-      "sources": { "type": "array" }
+      "title": {
+        "type": "string"
+      },
+      "authors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "authorCount": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "year": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "publishedDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "venue": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "doi": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "arxivId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "pmid": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "openalexId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "citations": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "isOpenAccess": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "oaStatus": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "pdfUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "abstract": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "topics": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "relevanceScore": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "citationKey": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "citationApa": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "bibtex": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "volume": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "issue": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "pages": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
     }
   },
   "views": {
     "overview": {
-      "title": "Academic Research Papers",
+      "title": "Papers",
       "transformation": {
         "fields": [
           "title",
@@ -30,24 +168,88 @@
           "citations",
           "venue",
           "isOpenAccess",
+          "pdfUrl",
           "doi",
           "sources",
-          "pdfUrl",
+          "relevanceScore",
           "url"
         ]
       },
       "display": {
         "component": "table",
         "properties": {
-          "title": { "label": "Title", "format": "text" },
-          "year": { "label": "Year", "format": "number" },
-          "citations": { "label": "Citations", "format": "number" },
-          "venue": { "label": "Venue / Journal", "format": "text" },
-          "isOpenAccess": { "label": "Open Access", "format": "boolean" },
-          "doi": { "label": "DOI", "format": "text" },
-          "sources": { "label": "Sources", "format": "array" },
-          "pdfUrl": { "label": "PDF", "format": "link" },
-          "url": { "label": "Paper Link", "format": "link" }
+          "title": {
+            "label": "Title",
+            "format": "text"
+          },
+          "year": {
+            "label": "Year",
+            "format": "number"
+          },
+          "citations": {
+            "label": "Citations",
+            "format": "number"
+          },
+          "venue": {
+            "label": "Venue",
+            "format": "text"
+          },
+          "isOpenAccess": {
+            "label": "Open access",
+            "format": "boolean"
+          },
+          "pdfUrl": {
+            "label": "PDF",
+            "format": "link"
+          },
+          "doi": {
+            "label": "DOI",
+            "format": "text"
+          },
+          "sources": {
+            "label": "Found in",
+            "format": "array"
+          },
+          "relevanceScore": {
+            "label": "Relevance",
+            "format": "number"
+          },
+          "url": {
+            "label": "Paper page",
+            "format": "link"
+          }
+        }
+      }
+    },
+    "citations": {
+      "title": "Citations (APA & BibTeX)",
+      "transformation": {
+        "fields": [
+          "citationKey",
+          "citationApa",
+          "bibtex",
+          "doi"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "citationKey": {
+            "label": "Key",
+            "format": "text"
+          },
+          "citationApa": {
+            "label": "APA 7",
+            "format": "text"
+          },
+          "bibtex": {
+            "label": "BibTeX",
+            "format": "text"
+          },
+          "doi": {
+            "label": "DOI",
+            "format": "text"
+          }
         }
       }
     }

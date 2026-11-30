@@ -1,89 +1,122 @@
 {
-  "title": "Academic Research MCP Pro Input",
-  "description": "Search and deduplicate scholarly papers, preprints, citations, and open-access PDFs across OpenAlex, arXiv, PubMed, Crossref, and Europe PMC.",
+  "title": "Academic Paper Search & Citations Input",
+  "description": "Search scholarly papers across OpenAlex, arXiv, PubMed, Crossref and Europe PMC in one call. Results are deduplicated by DOI and title, ranked by cross-source relevance, enriched with citation counts and open-access PDFs, and returned with ready-to-paste APA and BibTeX citations.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
     "query": {
-      "title": "Search Query",
+      "title": "Search query",
       "type": "string",
-      "description": "Keywords, topic, or title phrase to search across selected academic databases (e.g. 'agentic AI reasoning' or 'CRISPR base editing'). Leave empty only if using exact DOI lookup.",
+      "description": "Topic, keywords or title phrase, e.g. 'large language model agents', 'CRISPR base editing' or 'retrieval augmented generation evaluation'. Leave empty only when you use an exact DOI lookup.",
       "editor": "textfield",
       "default": "large language model agents",
-      "prefill": "large language model agents"
+      "prefill": "large language model agents",
+      "sectionCaption": "What to find"
     },
     "doi": {
-      "title": "Exact DOI Lookup (Optional)",
+      "title": "Exact DOI lookup (optional)",
       "type": "string",
-      "description": "Optional DOI (e.g. '10.1038/s41586-021-03819-2') to fetch exact metadata, citation counts, and open-access PDF links across OpenAlex and Crossref.",
-      "editor": "textfield",
-      "default": ""
+      "description": "Fetch one paper by DOI, e.g. '10.1038/s41586-021-03819-2' or 'https://doi.org/10.48550/arXiv.2210.03629'. Returns full metadata, citation count, open-access PDF and citations.",
+      "editor": "textfield"
     },
     "sources": {
-      "title": "Academic Databases",
+      "title": "Databases",
       "type": "array",
-      "description": "Databases to query in parallel and merge by DOI/title. Supported values: openalex, arxiv, pubmed, crossref, europepmc.",
-      "editor": "stringList",
+      "description": "Databases queried in parallel and merged. Europe PMC adds biomedical coverage but is often slow; it is time-boxed like every other source.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["openalex", "arxiv", "pubmed", "crossref", "europepmc"],
+        "enumTitles": ["OpenAlex (250M+ works)", "arXiv (preprints)", "PubMed (biomedical)", "Crossref (DOI registry)", "Europe PMC (life sciences)"]
+      },
       "default": ["openalex", "arxiv", "pubmed", "crossref"],
       "prefill": ["openalex", "arxiv", "pubmed", "crossref"]
     },
-    "yearFrom": {
-      "title": "Published Year From (Optional)",
-      "type": "integer",
-      "description": "Keep only papers published on or after this 4-digit year (e.g. 2022).",
-      "minimum": 1800,
-      "maximum": 2100
-    },
-    "yearTo": {
-      "title": "Published Year To (Optional)",
-      "type": "integer",
-      "description": "Keep only papers published on or before this 4-digit year (e.g. 2026).",
-      "minimum": 1800,
-      "maximum": 2100
-    },
-    "openAccessOnly": {
-      "title": "Open Access Only",
-      "type": "boolean",
-      "description": "When enabled, return only papers flagged as open access or having a direct free PDF link.",
-      "default": false
-    },
-    "minCitations": {
-      "title": "Minimum Citations",
-      "type": "integer",
-      "description": "Keep only papers with at least this many reported citations (0 returns all papers including brand-new preprints).",
-      "default": 0,
-      "minimum": 0
-    },
-    "sortBy": {
-      "title": "Sort Results By",
-      "type": "string",
-      "description": "Ordering applied to the merged, deduplicated result set.",
-      "editor": "select",
-      "enum": ["relevance", "citations", "newest"],
-      "enumTitles": ["Relevance (default)", "Highest Citations", "Newest Publication Date"],
-      "default": "relevance"
-    },
     "maxResults": {
-      "title": "Max Results",
+      "title": "Max results",
       "type": "integer",
-      "description": "Maximum number of deduplicated paper records to output (1 to 200).",
+      "description": "Maximum number of deduplicated papers returned (and charged), 1-200.",
       "default": 20,
       "minimum": 1,
       "maximum": 200
     },
-    "openalexApiKey": {
-      "title": "OpenAlex API Key (Optional)",
+    "sortBy": {
+      "title": "Sort results by",
       "type": "string",
-      "description": "Optional free OpenAlex API key for higher personal daily rate limits. Leave empty to use the default public tier.",
+      "description": "'Relevance' fuses the rankings of all databases (papers found by several databases rank higher) with a mild citation-impact prior. 'Most cited' and 'Newest' keep results on-topic by requiring the query terms in the title or abstract.",
+      "editor": "select",
+      "enum": ["relevance", "citations", "newest"],
+      "enumTitles": ["Relevance (cross-database)", "Most cited", "Newest"],
+      "default": "relevance"
+    },
+    "yearFrom": {
+      "title": "Published from year",
+      "type": "integer",
+      "description": "Keep only papers published in or after this year, e.g. 2023.",
+      "minimum": 1800,
+      "maximum": 2100,
+      "sectionCaption": "Filters"
+    },
+    "yearTo": {
+      "title": "Published to year",
+      "type": "integer",
+      "description": "Keep only papers published in or before this year.",
+      "minimum": 1800,
+      "maximum": 2100
+    },
+    "openAccessOnly": {
+      "title": "Open access only",
+      "type": "boolean",
+      "description": "Return only papers that are open access or have a free PDF link.",
+      "default": false
+    },
+    "minCitations": {
+      "title": "Minimum citations",
+      "type": "integer",
+      "description": "Keep only papers with at least this many citations. 0 keeps brand-new preprints.",
+      "default": 0,
+      "minimum": 0
+    },
+    "includeCitations": {
+      "title": "Add APA and BibTeX citations",
+      "type": "boolean",
+      "description": "Adds 'citationApa', 'bibtex' and a unique 'citationKey' to every paper, generated locally at zero extra latency.",
+      "default": true,
+      "sectionCaption": "Output"
+    },
+    "compactLlmMode": {
+      "title": "Compact output for LLMs",
+      "type": "boolean",
+      "description": "Return only the fields an AI agent needs (title, first 6 authors, year, venue, citations, open-access flag, PDF, DOI, URL, abstract trimmed to 600 characters, APA citation, relevance score).",
+      "default": false
+    },
+    "enrichWithOpenAlex": {
+      "title": "Enrich with OpenAlex",
+      "type": "boolean",
+      "description": "Looks up every non-OpenAlex hit (arXiv, PubMed, Crossref) in OpenAlex to add citation counts, open-access PDF links and missing abstracts. Single-record lookups are free and run in parallel inside the time budget.",
+      "default": true
+    },
+    "timeBudgetSec": {
+      "title": "Time budget (seconds)",
+      "type": "integer",
+      "description": "Hard limit for searching and enrichment. Sources that have not answered in time are skipped and reported in the SUMMARY record, so agents always get a fast answer. Raise it (e.g. 20) for exhaustive overnight digests.",
+      "default": 6,
+      "minimum": 3,
+      "maximum": 60,
+      "sectionCaption": "Performance and API keys"
+    },
+    "openalexApiKey": {
+      "title": "OpenAlex API key (optional)",
+      "type": "string",
+      "description": "Free key from openalex.org/settings/api. Without a key, OpenAlex searches share a small daily budget with everyone on the same cloud IP; when it runs out the Actor falls back to the other databases. A free key gives you your own budget.",
       "editor": "textfield",
       "isSecret": true
     },
     "contactEmail": {
-      "title": "Polite Pool Contact Email (Optional)",
+      "title": "Contact email for polite API use (optional)",
       "type": "string",
-      "description": "Optional email included in OpenAlex/Crossref User-Agent headers for polite-pool routing.",
-      "editor": "textfield",
-      "default": ""
+      "description": "Optional email sent to Crossref and NCBI as the polite-use contact, as both services recommend.",
+      "editor": "textfield"
     }
   }
 }

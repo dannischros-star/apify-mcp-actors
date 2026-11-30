@@ -190,17 +190,47 @@ def parse_channel_page(html: str, channel: str) -> tuple[dict[str, Any], list[di
     return channel_info, messages, prev_before
 
 
+_ASCII_WORD = re.compile(r"^[A-Za-z0-9_$#@.+-]+$")
+
+
+def compile_keywords(keywords: list[str] | None, mode: str = "word") -> list[tuple[str, re.Pattern[str]]]:
+    """Compile keywords into case-insensitive patterns.
+
+    mode="word" (default): ASCII keywords match whole words/tokens only, so "AI" does not fire on "said" and
+    "SOL" does not fire on "solution"; keywords containing CJK or other non-ASCII text fall back to substring
+    matching because those scripts have no word boundaries. mode="substring" restores plain substring matching.
+    """
+    out: list[tuple[str, re.Pattern[str]]] = []
+    for raw in keywords or []:
+        kw = str(raw).strip()
+        if not kw:
+            continue
+        if mode != "substring" and _ASCII_WORD.match(kw):
+            pat = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(kw) + r"(?![A-Za-z0-9_])", re.IGNORECASE)
+        else:
+            pat = re.compile(re.escape(kw), re.IGNORECASE)
+        out.append((kw, pat))
+    return out
+
+
+def find_keywords(text: str, compiled: list[tuple[str, re.Pattern[str]]]) -> list[str]:
+    return [kw for kw, pat in compiled if pat.search(text or "")]
+
+
 def matches_filters(
     msg: dict[str, Any],
     *,
     since_message_id: int | None = None,
     since_dt: datetime | None = None,
-    include_keywords: list[str] | None = None,
-    exclude_keywords: list[str] | None = None,
+    include_keywords: list[str] | list[tuple[str, re.Pattern[str]]] | None = None,
+    exclude_keywords: list[str] | list[tuple[str, re.Pattern[str]]] | None = None,
     regex_compiled: re.Pattern[str] | None = None,
     min_views: int = 0,
 ) -> tuple[bool, bool]:
-    """Return (keep_message, stop_pagination). stop_pagination=True when older than cursor."""
+    """Return (keep_message, stop_pagination). stop_pagination=True when older than cursor.
+
+    Keyword lists may be plain strings (compiled with whole-word semantics) or pre-compiled pairs.
+    """
     if since_message_id is not None and msg["messageId"] <= since_message_id:
         return False, True
 
@@ -214,12 +244,16 @@ def matches_filters(
         if v is None or v < min_views:
             return False, False
 
-    text_lower = (msg.get("text") or "").lower()
+    text = msg.get("text") or ""
     if include_keywords:
-        if not any(kw in text_lower for kw in include_keywords):
+        inc = include_keywords if isinstance(include_keywords[0], tuple) else compile_keywords(include_keywords)  # type: ignore[arg-type]
+        hits = find_keywords(text, inc)  # type: ignore[arg-type]
+        if not hits:
             return False, False
+        msg["matchedKeywords"] = hits
     if exclude_keywords:
-        if any(kw in text_lower for kw in exclude_keywords):
+        exc = exclude_keywords if isinstance(exclude_keywords[0], tuple) else compile_keywords(exclude_keywords)  # type: ignore[arg-type]
+        if find_keywords(text, exc):  # type: ignore[arg-type]
             return False, False
     if regex_compiled is not None:
         if not regex_compiled.search(msg.get("text") or ""):
@@ -231,7 +265,7 @@ def matches_filters(
 def format_output(msg: dict[str, Any], *, compact_llm_mode: bool = False) -> dict[str, Any]:
     if not compact_llm_mode:
         return msg
-    return {
+    out = {
         "channel": msg["channel"],
         "messageId": msg["messageId"],
         "publishedAt": msg["publishedAt"],
@@ -242,3 +276,6 @@ def format_output(msg: dict[str, Any], *, compact_llm_mode: bool = False) -> dic
         "mediaTypes": msg["mediaTypes"],
         "forwardedFrom": msg["forwardedFrom"],
     }
+    if msg.get("matchedKeywords"):
+        out["matchedKeywords"] = msg["matchedKeywords"]
+    return out

@@ -13,11 +13,14 @@ from .signals import (
     fetch_github,
     fetch_hackernews,
     fetch_huggingface_papers,
+    fetch_lobsters,
     filter_and_sort_signals,
+    merge_cross_source,
+    score_signals,
 )
 
 HEADERS = {
-    "User-Agent": "TechLaunchIntelMCP/1.0 (+https://github.com/dannischros-star/apify-mcp-actors)",
+    "User-Agent": "TechLaunchIntelMCP/1.1 (+https://apify.com/topaz_anemone/tech-launch-intel-mcp)",
     "Accept": "application/json",
 }
 
@@ -26,7 +29,7 @@ async def main() -> None:
     async with Actor:
         inp: dict[str, Any] = await Actor.get_input() or {}
         query = str(inp.get("query") or "").strip()
-        raw_sources = inp.get("sources") or list(VALID_SOURCES)
+        raw_sources = inp.get("sources") or ["hackernews", "github", "huggingface_papers", "devto", "lobsters"]
         sources = [
             str(s).strip().lower()
             for s in raw_sources
@@ -42,6 +45,8 @@ async def main() -> None:
         sort_by = str(inp.get("sortBy") or "score").strip().lower()
         max_results = max(1, min(int(inp.get("maxResults") or 30), 200))
         github_token = str(inp.get("githubToken") or "").strip()
+        balance = bool(inp.get("balanceSources", True))
+        merge_dupes = bool(inp.get("mergeCrossSource", True))
 
         per_source = max(15, min(max_results, 60))
         Actor.log.info(
@@ -87,7 +92,9 @@ async def main() -> None:
                         )
                     )
                 elif src == "huggingface_papers":
-                    tasks.append((src, fetch_huggingface_papers(client, query=query, limit=per_source)))
+                    tasks.append((src, fetch_huggingface_papers(client, query=query, limit=per_source, lookback_days=lookback_days)))
+                elif src == "lobsters":
+                    tasks.append((src, fetch_lobsters(client, query=query, lookback_days=lookback_days, limit=per_source)))
                 elif src == "devto":
                     tasks.append(
                         (
@@ -117,12 +124,18 @@ async def main() -> None:
                         Actor.log.warning(f"Source {src} warning: {err}")
                     raw_rows.extend(rows)
 
+        score_signals(raw_rows)
+        candidates = merge_cross_source(raw_rows) if merge_dupes else raw_rows
         final_rows = filter_and_sort_signals(
-            raw_rows,
+            candidates,
             min_score=min_score,
             sort_by=sort_by,
             max_results=max_results,
+            balance_sources=balance,
         )
+        mix: dict[str, int] = {}
+        for r in final_rows:
+            mix[str(r.get("source"))] = mix.get(str(r.get("source")), 0) + 1
 
         if final_rows:
             await Actor.push_data(final_rows, charged_event_name="tech-signal")
@@ -133,6 +146,9 @@ async def main() -> None:
             "lookbackDays": lookback_days,
             "sourceStats": source_stats,
             "rawFetchedCount": len(raw_rows),
+            "crossSourceConfirmed": sum(1 for r in final_rows if r.get("alsoOn")),
+            "balanceSources": balance,
+            "sourceMixInOutput": mix,
             "recordsPushed": len(final_rows),
         }
         await Actor.set_value("SUMMARY", summary)

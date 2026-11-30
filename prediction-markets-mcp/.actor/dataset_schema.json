@@ -3,29 +3,170 @@
   "fields": {
     "type": "object",
     "properties": {
-      "platform": { "type": "string" },
-      "marketId": { "type": "string" },
-      "tickerOrSlug": { "type": "string" },
-      "title": { "type": "string" },
-      "category": { "type": ["string", "null"] },
-      "yesProbability": { "type": ["number", "null"] },
-      "noProbability": { "type": ["number", "null"] },
-      "yesBid": { "type": ["number", "null"] },
-      "yesAsk": { "type": ["number", "null"] },
-      "spread": { "type": ["number", "null"] },
-      "oneDayChange": { "type": ["number", "null"] },
-      "volumeTotal": { "type": ["number", "null"] },
-      "volume24h": { "type": ["number", "null"] },
-      "liquidity": { "type": ["number", "null"] },
-      "closeTimeIso": { "type": ["string", "null"] },
-      "status": { "type": "string" },
-      "outcomes": { "type": "array" },
-      "url": { "type": "string" }
+      "platform": {
+        "type": "string"
+      },
+      "marketId": {
+        "type": "string"
+      },
+      "tickerOrSlug": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "eventTitle": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "category": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "currency": {
+        "type": "string"
+      },
+      "isRealMoney": {
+        "type": "boolean"
+      },
+      "yesProbability": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "noProbability": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "yesBid": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "yesAsk": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "spread": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "oneDayChange": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "volumeTotal": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "volume24h": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "liquidity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "closeTimeIso": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "type": "string"
+      },
+      "outcomes": {
+        "type": "array"
+      },
+      "url": {
+        "type": "string"
+      },
+      "crossPlatform": {
+        "type": "array"
+      },
+      "maxProbabilityGap": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "pairId": {
+        "type": "string"
+      },
+      "matchScore": {
+        "type": "number"
+      },
+      "confidence": {
+        "type": "string"
+      },
+      "probabilityGap": {
+        "type": "number"
+      },
+      "isArbitrage": {
+        "type": "boolean"
+      },
+      "grossEdge": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "netEdgeEstimate": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "strategy": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "totalCostPerPair": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "caveats": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "legA": {
+        "type": "object"
+      },
+      "legB": {
+        "type": "object"
+      }
     }
   },
   "views": {
     "overview": {
-      "title": "Prediction Markets Live Odds",
+      "title": "Live quotes",
       "transformation": {
         "fields": [
           "platform",
@@ -33,8 +174,8 @@
           "yesProbability",
           "spread",
           "volume24h",
-          "volumeTotal",
           "liquidity",
+          "maxProbabilityGap",
           "closeTimeIso",
           "url"
         ]
@@ -42,15 +183,94 @@
       "display": {
         "component": "table",
         "properties": {
-          "platform": { "label": "Platform", "format": "text" },
-          "title": { "label": "Market Question", "format": "text" },
-          "yesProbability": { "label": "Yes Prob", "format": "number" },
-          "spread": { "label": "Spread", "format": "number" },
-          "volume24h": { "label": "24h Vol", "format": "number" },
-          "volumeTotal": { "label": "Total Vol", "format": "number" },
-          "liquidity": { "label": "Liquidity", "format": "number" },
-          "closeTimeIso": { "label": "Close Time", "format": "text" },
-          "url": { "label": "Market URL", "format": "link" }
+          "platform": {
+            "label": "Platform",
+            "format": "text"
+          },
+          "title": {
+            "label": "Market",
+            "format": "text"
+          },
+          "yesProbability": {
+            "label": "Yes prob.",
+            "format": "number"
+          },
+          "spread": {
+            "label": "Spread",
+            "format": "number"
+          },
+          "volume24h": {
+            "label": "24h volume",
+            "format": "number"
+          },
+          "liquidity": {
+            "label": "Liquidity",
+            "format": "number"
+          },
+          "maxProbabilityGap": {
+            "label": "Max gap vs other platforms",
+            "format": "number"
+          },
+          "closeTimeIso": {
+            "label": "Closes",
+            "format": "date"
+          },
+          "url": {
+            "label": "Market",
+            "format": "link"
+          }
+        }
+      }
+    },
+    "discrepancies": {
+      "title": "Cross-platform discrepancies & arbitrage",
+      "transformation": {
+        "fields": [
+          "title",
+          "confidence",
+          "isArbitrage",
+          "netEdgeEstimate",
+          "probabilityGap",
+          "strategy",
+          "matchScore",
+          "pairId"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "title": {
+            "label": "Event",
+            "format": "text"
+          },
+          "confidence": {
+            "label": "Match confidence",
+            "format": "text"
+          },
+          "isArbitrage": {
+            "label": "Arbitrage",
+            "format": "boolean"
+          },
+          "netEdgeEstimate": {
+            "label": "Net edge (est.)",
+            "format": "number"
+          },
+          "probabilityGap": {
+            "label": "Probability gap",
+            "format": "number"
+          },
+          "strategy": {
+            "label": "Strategy",
+            "format": "text"
+          },
+          "matchScore": {
+            "label": "Match score",
+            "format": "number"
+          },
+          "pairId": {
+            "label": "Pair",
+            "format": "text"
+          }
         }
       }
     }

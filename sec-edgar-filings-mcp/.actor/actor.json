@@ -1,20 +1,21 @@
 {
   "actorSpecification": 1,
   "name": "sec-edgar-filings-mcp",
-  "title": "SEC EDGAR Filings, Form D Startup Funding & XBRL Financials API (MCP Ready)",
-  "description": "Official SEC EDGAR data extractor & AI-agent MCP tool: real-time Form D startup fundraising rounds (with parsed USD amounts & executives), 10-K/10-Q/8-K/Form 4/13F filings, full-text search, and XBRL financial statements. Zero CAPTCHA, 256 MB RAM, Limited Permissions.",
-  "version": "1.0.0",
+  "title": "SEC EDGAR API: Form D Funding, Insider Trades & XBRL",
+  "description": "Official SEC EDGAR data as clean JSON: new Form D startup funding rounds with amounts and executives, Form 4 insider buys and sells with dollar values, company filings, full-text search and XBRL financials. Direct public APIs, 256 MB, MCP ready.",
+  "version": "1.1",
   "buildTag": "latest",
   "meta": {
     "templateId": "python-start"
   },
   "minMemoryMbytes": 256,
   "maxMemoryMbytes": 512,
-  "input": "./input_schema.json",
-  "output": "./output_schema.json",
+  "defaultMemoryMbytes": 256,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "inputSchema": "./input_schema.json",
+  "outputSchema": "./output_schema.json",
   "storages": {
     "dataset": "./dataset_schema.json"
-  },
-  "dockerfile": "../Dockerfile",
-  "readme": "../README.md"
+  }
 }

@@ -1,38 +1,337 @@
 {
-  "name": "Telegram Public Channel AI Signal Monitor (Zero Login, $0.99/1k)",
+  "name": "Telegram channel keyword alerts to Telegram and Google Sheets (no login, no duplicates)",
   "nodes": [
     {
-      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 1 }] } },
-      "name": "Every 1 Hour",
+      "parameters": {
+        "content": "## Telegram channel keyword alerts (no login, never the same post twice)\n\nWatches public Telegram channels every 15 minutes, keeps only posts that mention your keywords, and sends each new post to your own Telegram chat while logging it to Google Sheets.\n\n### How it works\n1. **Every 15 minutes** starts the run.\n2. **Your settings** holds the channels, keywords and destinations.\n3. **Run Actor and get results** calls the Apify Actor [topaz_anemone/telegram-channel-monitor-pro](https://apify.com/topaz_anemone/telegram-channel-monitor-pro) with *incremental mode*: it remembers the last post per channel, so you only get (and pay for) new posts. Keyword matching is whole-word aware (`AI` does not match \"said\").\n4. **Only items not seen before** is a second safety net across executions.\n5. **Format the alert** builds a compact HTML message; **Send Telegram message** delivers it and **Log rows to Google Sheets** keeps an archive.\n\n### Setup\n1. In n8n create a **Header Auth** credential named *Apify API token*: header `Authorization`, value `Bearer <your Apify API token>` (Apify Console > Settings > API & Integrations). Select it in **Run Actor and get results**.\n2. Add a **Telegram API** credential (bot token from @BotFather) and put your chat ID in `telegramChatId`.\n3. Add a **Google Sheets** credential, create a sheet and paste its URL into `googleSheetUrl` (tab `posts`).\n4. Activate the workflow.\n\n### Cost\nAbout $0.99 per 1,000 matching posts (Apify pay-per-event). Filtered-out posts are free.\n",
+        "height": 600,
+        "width": 760,
+        "color": 7
+      },
+      "id": "00000001-0000-4000-8000-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Fetch only new posts\nIncremental cursors live in the Apify key-value store named in `stateStoreName`. Use one name per monitor.",
+        "height": 260,
+        "width": 520,
+        "color": 5
+      },
+      "id": "00000001-0000-4000-8000-000000000002",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Deliver\nOne Telegram message per post; everything is also appended to Google Sheets for search and reporting.",
+        "height": 260,
+        "width": 560,
+        "color": 4
+      },
+      "id": "00000001-0000-4000-8000-000000000003",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1180,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "00000001-0000-4000-8000-000000000004",
+      "name": "Every 15 minutes",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 300]
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000001-1111-4111-8111-000000000001",
+              "name": "channels",
+              "type": "string",
+              "value": "durov, telegram"
+            },
+            {
+              "id": "00000002-1111-4111-8111-000000000002",
+              "name": "includeKeywords",
+              "type": "string",
+              "value": "AI, update, launch"
+            },
+            {
+              "id": "00000003-1111-4111-8111-000000000003",
+              "name": "excludeKeywords",
+              "type": "string",
+              "value": "giveaway, airdrop"
+            },
+            {
+              "id": "00000004-1111-4111-8111-000000000004",
+              "name": "stateStoreName",
+              "type": "string",
+              "value": "n8n-telegram-alerts"
+            },
+            {
+              "id": "00000005-1111-4111-8111-000000000005",
+              "name": "telegramChatId",
+              "type": "string",
+              "value": "YOUR_CHAT_ID"
+            },
+            {
+              "id": "00000006-1111-4111-8111-000000000006",
+              "name": "googleSheetUrl",
+              "type": "string",
+              "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+            },
+            {
+              "id": "00000007-1111-4111-8111-000000000007",
+              "name": "sheetTab",
+              "type": "string",
+              "value": "posts"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00000001-0000-4000-8000-000000000005",
+      "name": "Your settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/topaz_anemone~telegram-channel-monitor-pro/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "url": "https://api.apify.com/v2/acts/topaz_anemone~telegram-channel-monitor-pro/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeout",
+              "value": "180"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\"channels\": [\"durov\", \"telegram\"], \"maxMessagesPerChannel\": 20, \"includeKeywords\": [\"AI\", \"launch\", \"update\"], \"minViews\": 5000, \"compactLlmMode\": true}"
+        "jsonBody": "={{ JSON.stringify({ channels: $json.channels.split(',').map(x => x.trim()).filter(Boolean), includeKeywords: $json.includeKeywords.split(',').map(x => x.trim()).filter(Boolean), excludeKeywords: $json.excludeKeywords.split(',').map(x => x.trim()).filter(Boolean), incrementalMode: true, stateStoreName: $json.stateStoreName, maxMessagesPerChannel: 50, compactLlmMode: true }) }}",
+        "options": {
+          "timeout": 210000
+        }
       },
-      "name": "Fetch Filtered Telegram Posts (Apify)",
+      "id": "00000001-0000-4000-8000-000000000006",
+      "name": "Run Actor and get results",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [500, 300]
+      "position": [
+        460,
+        300
+      ]
     },
     {
       "parameters": {
-        "conditions": { "string": [{ "value1": "={{$json.text}}", "operation": "isNotEmpty" }] }
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.url }}",
+        "options": {}
       },
-      "name": "Has Matching Posts?",
-      "type": "n8n-nodes-base.if",
+      "id": "00000001-0000-4000-8000-000000000007",
+      "name": "Only items not seen before",
+      "type": "n8n-nodes-base.removeDuplicates",
       "typeVersion": 2,
-      "position": [760, 300]
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nreturn $input.all().map(({ json: p }) => {\n  const text = (p.text || '').length > 700 ? p.text.slice(0, 700) + '…' : (p.text || '(media post)');\n  const kws = (p.matchedKeywords || []).join(', ');\n  return { json: {\n    ...p,\n    text: `📢 <b>@${esc(p.channel)}</b>${kws ? ` · <i>${esc(kws)}</i>` : ''}\\n${esc(text)}\\n👁 ${p.views ?? 0} · ${esc(p.url)}`,\n    rawText: p.text,\n  } };\n});"
+      },
+      "id": "00000001-0000-4000-8000-000000000008",
+      "name": "Format the alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Your settings').first().json.telegramChatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true,
+          "appendAttribution": false
+        }
+      },
+      "id": "00000001-0000-4000-8000-000000000009",
+      "name": "Send Telegram message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({ json: p }) => ({ json: {\n  publishedAt: p.publishedAt, channel: p.channel, messageId: p.messageId, views: p.views,\n  reactions: p.totalReactions, matchedKeywords: (p.matchedKeywords || []).join(', '),\n  text: p.rawText, url: p.url,\n} }));"
+      },
+      "id": "00000001-0000-4000-8000-000000000010",
+      "name": "Shape sheet row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Your settings').first().json.googleSheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').first().json.sheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "00000001-0000-4000-8000-000000000011",
+      "name": "Log rows to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1440,
+        400
+      ]
     }
   ],
   "connections": {
-    "Every 1 Hour": { "main": [[{ "node": "Fetch Filtered Telegram Posts (Apify)", "type": "main", "index": 0 }]] },
-    "Fetch Filtered Telegram Posts (Apify)": { "main": [[{ "node": "Has Matching Posts?", "type": "main", "index": 0 }]] }
-  }
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Your settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your settings": {
+      "main": [
+        [
+          {
+            "node": "Run Actor and get results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Actor and get results": {
+      "main": [
+        [
+          {
+            "node": "Only items not seen before",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only items not seen before": {
+      "main": [
+        [
+          {
+            "node": "Format the alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format the alert": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Shape sheet row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape sheet row": {
+      "main": [
+        [
+          {
+            "node": "Log rows to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
 }

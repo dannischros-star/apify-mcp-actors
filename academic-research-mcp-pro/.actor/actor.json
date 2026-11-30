@@ -1,20 +1,21 @@
 {
   "actorSpecification": 1,
   "name": "academic-research-mcp-pro",
-  "title": "Academic Research Paper & Citations API (MCP Ready)",
-  "description": "4-in-1 zero-CAPTCHA academic research & literature review API for AI agents (MCP) and n8n workflows. Search 250M+ scholarly papers across OpenAlex, arXiv, PubMed, Europe PMC, and Crossref with DOI deduplication, citation counts, reconstructed abstracts, and open-access PDF links. 256 MB RAM, Limited Permissions.",
-  "version": "1.0.0",
+  "title": "Academic Paper Search API: Citations, BibTeX & Open PDFs",
+  "description": "Search OpenAlex, arXiv, PubMed, Crossref and Europe PMC in one call: deduplicated papers with citation counts, open-access PDF links, abstracts and ready-to-paste APA and BibTeX. Time-boxed for agents (typically 2-4 s), 256 MB, MCP ready.",
+  "version": "1.1",
   "buildTag": "latest",
   "meta": {
     "templateId": "python-start"
   },
   "minMemoryMbytes": 256,
   "maxMemoryMbytes": 512,
-  "input": "./input_schema.json",
-  "output": "./output_schema.json",
+  "defaultMemoryMbytes": 256,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "inputSchema": "./input_schema.json",
+  "outputSchema": "./output_schema.json",
   "storages": {
     "dataset": "./dataset_schema.json"
-  },
-  "dockerfile": "../Dockerfile",
-  "readme": "../README.md"
+  }
 }

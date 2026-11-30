@@ -17,6 +17,11 @@
       "type": "string",
       "title": "Search Summary & Per-Source Stats",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    },
+    "citations": {
+      "type": "string",
+      "title": "Citations (APA & BibTeX)",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=citations"
     }
   }
 }

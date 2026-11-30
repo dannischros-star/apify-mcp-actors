@@ -3,45 +3,399 @@
   "fields": {
     "type": "object",
     "properties": {
-      "mode": { "type": "string" },
-      "entityName": { "type": "string" },
-      "cik": { "type": "string" },
-      "form": { "type": "string" },
-      "filingDate": { "type": "string" },
-      "totalOfferingAmountUsd": { "type": ["number", "null"] },
-      "totalAmountSoldUsd": { "type": ["number", "null"] },
-      "industryGroup": { "type": ["string", "null"] },
-      "location": { "type": ["string", "null"] },
-      "executives": { "type": "array", "items": { "type": "string" } },
-      "filingUrl": { "type": "string" }
+      "mode": {
+        "type": "string"
+      },
+      "entityName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "cik": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "form": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "filingDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "accessionNumber": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "location": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "industryGroup": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "totalOfferingAmountUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "totalAmountSoldUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "totalInvestorsCount": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "isPooledInvestmentFund": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "isNewRound": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "executives": {
+        "type": "array"
+      },
+      "revenueRange": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dateOfFirstSale": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "issuerName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "issuerTicker": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "insiderName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "insiderRoles": {
+        "type": "array"
+      },
+      "transactionDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "transactionCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "transactionCodeLabel": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "shares": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "pricePerShareUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "valueUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "sharesOwnedAfter": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "isRule10b5_1Plan": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "calendarFrame": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "periodEnd": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "revenueUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "netIncomeUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "grossMarginPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "revenueYoYPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "freeCashFlowUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "epsDilutedUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "items8KLabels": {
+        "type": "array"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "filingUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
     }
   },
   "views": {
     "overview": {
-      "title": "SEC EDGAR Records",
+      "title": "Form D funding rounds",
       "transformation": {
         "fields": [
           "entityName",
-          "form",
-          "filingDate",
-          "totalOfferingAmountUsd",
-          "totalAmountSoldUsd",
           "industryGroup",
+          "totalAmountSoldUsd",
+          "totalOfferingAmountUsd",
           "location",
+          "filingDate",
+          "executives",
           "filingUrl"
         ]
       },
       "display": {
         "component": "table",
         "properties": {
-          "entityName": { "label": "Entity / Issuer", "format": "text" },
-          "form": { "label": "Form", "format": "text" },
-          "filingDate": { "label": "Filing Date", "format": "text" },
-          "totalOfferingAmountUsd": { "label": "Offering (USD)", "format": "number" },
-          "totalAmountSoldUsd": { "label": "Sold (USD)", "format": "number" },
-          "industryGroup": { "label": "Industry", "format": "text" },
-          "location": { "label": "Location", "format": "text" },
-          "filingUrl": { "label": "SEC Filing URL", "format": "link" }
+          "entityName": {
+            "label": "Company",
+            "format": "text"
+          },
+          "industryGroup": {
+            "label": "Industry",
+            "format": "text"
+          },
+          "totalAmountSoldUsd": {
+            "label": "Raised (USD)",
+            "format": "number"
+          },
+          "totalOfferingAmountUsd": {
+            "label": "Offering (USD)",
+            "format": "number"
+          },
+          "location": {
+            "label": "Location",
+            "format": "text"
+          },
+          "filingDate": {
+            "label": "Filed",
+            "format": "text"
+          },
+          "executives": {
+            "label": "Executives",
+            "format": "array"
+          },
+          "filingUrl": {
+            "label": "Filing",
+            "format": "link"
+          }
+        }
+      }
+    },
+    "insiders": {
+      "title": "Insider trades (Form 4)",
+      "transformation": {
+        "fields": [
+          "issuerTicker",
+          "insiderName",
+          "insiderRoles",
+          "transactionCodeLabel",
+          "shares",
+          "pricePerShareUsd",
+          "valueUsd",
+          "isRule10b5_1Plan",
+          "transactionDate",
+          "filingUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "issuerTicker": {
+            "label": "Ticker",
+            "format": "boolean"
+          },
+          "insiderName": {
+            "label": "Insider",
+            "format": "text"
+          },
+          "insiderRoles": {
+            "label": "Roles",
+            "format": "array"
+          },
+          "transactionCodeLabel": {
+            "label": "Type",
+            "format": "text"
+          },
+          "shares": {
+            "label": "Shares",
+            "format": "number"
+          },
+          "pricePerShareUsd": {
+            "label": "Price",
+            "format": "number"
+          },
+          "valueUsd": {
+            "label": "Value (USD)",
+            "format": "number"
+          },
+          "isRule10b5_1Plan": {
+            "label": "10b5-1 plan",
+            "format": "boolean"
+          },
+          "transactionDate": {
+            "label": "Date",
+            "format": "text"
+          },
+          "filingUrl": {
+            "label": "Filing",
+            "format": "link"
+          }
+        }
+      }
+    },
+    "financials": {
+      "title": "XBRL financials",
+      "transformation": {
+        "fields": [
+          "entityName",
+          "calendarFrame",
+          "periodEnd",
+          "revenueUsd",
+          "revenueYoYPct",
+          "grossMarginPct",
+          "netIncomeUsd",
+          "epsDilutedUsd",
+          "freeCashFlowUsd"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "entityName": {
+            "label": "Company",
+            "format": "text"
+          },
+          "calendarFrame": {
+            "label": "Period",
+            "format": "text"
+          },
+          "periodEnd": {
+            "label": "Period end",
+            "format": "text"
+          },
+          "revenueUsd": {
+            "label": "Revenue",
+            "format": "number"
+          },
+          "revenueYoYPct": {
+            "label": "Revenue YoY %",
+            "format": "number"
+          },
+          "grossMarginPct": {
+            "label": "Gross margin %",
+            "format": "number"
+          },
+          "netIncomeUsd": {
+            "label": "Net income",
+            "format": "number"
+          },
+          "epsDilutedUsd": {
+            "label": "EPS (diluted)",
+            "format": "number"
+          },
+          "freeCashFlowUsd": {
+            "label": "Free cash flow",
+            "format": "number"
+          }
         }
       }
     }

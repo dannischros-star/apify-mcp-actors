@@ -1,28 +1,285 @@
 {
-  "name": "Hourly Prediction Market Odds Monitor (Polymarket + Kalshi + Manifold via Apify)",
+  "name": "Prediction market arbitrage and price-gap alerts: Polymarket vs Kalshi vs Manifold to Telegram",
   "nodes": [
     {
-      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 1 }] } },
-      "name": "Hourly Trigger",
+      "parameters": {
+        "content": "## Prediction-market arbitrage and price-gap alerts\n\nEvery 30 minutes, scans Polymarket, Kalshi and Manifold for the same event priced differently. Sends a Telegram alert for verified arbitrage (positive net edge after Kalshi fees) and for large probability gaps on high-confidence matches. An alert repeats only when the edge changes.\n\n### How it works\n1. **Every 30 minutes** starts the run.\n2. **Your settings** holds the topic (empty = market-wide scan), thresholds and chat ID.\n3. **Run Actor and get results** calls [topaz_anemone/prediction-markets-mcp](https://apify.com/topaz_anemone/prediction-markets-mcp) in `discrepancies` mode.\n4. **Worth an alert?** keeps arbitrage rows and high-confidence gaps above your threshold.\n5. **Only items not seen before** keys on pair + rounded edge.\n6. **Format the alert** and **Send Telegram message**.\n\n### Setup\n1. In n8n create a **Header Auth** credential named *Apify API token*: header `Authorization`, value `Bearer <your Apify API token>` (Apify Console > Settings > API & Integrations). Select it in **Run Actor and get results**.\n2. Add a **Telegram API** credential and set `telegramChatId`.\n\n### Important\nMatching is automated and conservative, but always read both markets' rules (resolution source, deadline, threshold) and fees before trading. Kalshi is available to US persons only. Cost: about $0.002 per pair.\n",
+        "height": 640,
+        "width": 760,
+        "color": 7
+      },
+      "id": "00000005-0000-4000-8000-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "00000005-0000-4000-8000-000000000002",
+      "name": "Every 30 minutes",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 300]
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000001-1111-4111-8111-000000000001",
+              "name": "query",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "00000002-1111-4111-8111-000000000002",
+              "name": "minProbabilityGap",
+              "type": "number",
+              "value": 0.05
+            },
+            {
+              "id": "00000003-1111-4111-8111-000000000003",
+              "name": "telegramChatId",
+              "type": "string",
+              "value": "YOUR_CHAT_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00000005-0000-4000-8000-000000000003",
+      "name": "Your settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/topaz_anemone~prediction-markets-mcp/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "url": "https://api.apify.com/v2/acts/topaz_anemone~prediction-markets-mcp/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timeout",
+              "value": "180"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\"query\": \"Fed\", \"platforms\": [\"polymarket\", \"kalshi\", \"manifold\"], \"excludeParlays\": true, \"sortBy\": \"volume_24h\", \"maxResults\": 25}"
+        "jsonBody": "={{ JSON.stringify({ query: $json.query, outputMode: 'discrepancies', minProbabilityGap: $json.minProbabilityGap, maxResults: 30 }) }}",
+        "options": {
+          "timeout": 210000
+        }
       },
-      "name": "Fetch Live Prediction Markets (Apify)",
+      "id": "00000005-0000-4000-8000-000000000004",
+      "name": "Run Actor and get results",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [520, 300]
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "31165029-2222-4222-8222-000000000001",
+              "leftValue": "={{ $json.isArbitrage === true || ($json.confidence === 'high' && $json.probabilityGap >= $('Your settings').first().json.minProbabilityGap) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00000005-0000-4000-8000-000000000005",
+      "name": "Worth an alert?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.pairId + ':' + Number($json.netEdgeEstimate ?? $json.probabilityGap).toFixed(2) }}",
+        "options": {}
+      },
+      "id": "00000005-0000-4000-8000-000000000006",
+      "name": "Only items not seen before",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        940,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst pct = (v) => v == null ? 'n/a' : (100 * v).toFixed(1) + '%';\nreturn $input.all().map(({ json: r }) => ({ json: { text:\n  `${r.isArbitrage ? '🟢 <b>ARBITRAGE</b>' : '🟡 <b>Price gap</b>'} · ${esc(r.title)}\\n` +\n  `${esc(r.legA.platform)}: ${pct(r.legA.yesProbability)} (bid ${r.legA.yesBid ?? '-'} / ask ${r.legA.yesAsk ?? '-'})\\n` +\n  `${esc(r.legB.platform)}: ${pct(r.legB.yesProbability)} (bid ${r.legB.yesBid ?? '-'} / ask ${r.legB.yesAsk ?? '-'})\\n` +\n  `gap ${pct(r.probabilityGap)}${r.isArbitrage ? ` · net edge ${pct(r.netEdgeEstimate)}\\n${esc(r.strategy)}` : ''}\\n` +\n  `match ${r.matchScore} (${r.confidence}) · ${esc((r.caveats || [])[0] || '')}\\n${esc(r.legA.url)}\\n${esc(r.legB.url)}`,\n} }));"
+      },
+      "id": "00000005-0000-4000-8000-000000000007",
+      "name": "Format the alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Your settings').first().json.telegramChatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true,
+          "appendAttribution": false
+        }
+      },
+      "id": "00000005-0000-4000-8000-000000000008",
+      "name": "Send Telegram message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1420,
+        280
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "00000005-0000-4000-8000-000000000009",
+      "name": "Below your thresholds",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        940,
+        480
+      ]
     }
   ],
   "connections": {
-    "Hourly Trigger": { "main": [[{ "node": "Fetch Live Prediction Markets (Apify)", "type": "main", "index": 0 }]] }
-  }
+    "Every 30 minutes": {
+      "main": [
+        [
+          {
+            "node": "Your settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your settings": {
+      "main": [
+        [
+          {
+            "node": "Run Actor and get results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Actor and get results": {
+      "main": [
+        [
+          {
+            "node": "Worth an alert?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only items not seen before": {
+      "main": [
+        [
+          {
+            "node": "Format the alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format the alert": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worth an alert?": {
+      "main": [
+        [
+          {
+            "node": "Only items not seen before",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Below your thresholds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
 }

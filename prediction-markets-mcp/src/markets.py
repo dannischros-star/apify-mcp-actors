@@ -84,6 +84,8 @@ def parse_polymarket_market(item: dict[str, Any], event_override: dict[str, Any]
 
     return {
         "platform": "polymarket",
+        "currency": "USD",
+        "isRealMoney": True,
         "marketId": str(item.get("id") or item.get("conditionId") or slug),
         "tickerOrSlug": slug or str(item.get("id") or ""),
         "title": str(item.get("question") or ev.get("title") or "").strip(),
@@ -146,6 +148,8 @@ def parse_kalshi_market(item: dict[str, Any], event_meta: dict[str, Any] | None 
 
     return {
         "platform": "kalshi",
+        "currency": "USD",
+        "isRealMoney": True,
         "marketId": ticker,
         "tickerOrSlug": ticker,
         "title": title,
@@ -181,6 +185,8 @@ def parse_manifold_market(item: dict[str, Any]) -> dict[str, Any]:
     )
     return {
         "platform": "manifold",
+        "currency": "MANA",
+        "isRealMoney": False,
         "marketId": str(item.get("id") or slug),
         "tickerOrSlug": slug,
         "title": str(item.get("question") or "").strip(),
@@ -297,52 +303,65 @@ async def fetch_polymarket(
     return [parse_polymarket_market(it) for it in items if isinstance(it, dict)], None
 
 
+def parse_kalshi_search_market(m: dict[str, Any], ev: dict[str, Any]) -> dict[str, Any]:
+    """Normalize a market embedded in Kalshi's /v1/search/series results (same shape as parse_kalshi_market)."""
+    item = dict(m)
+    item.setdefault("event_ticker", ev.get("event_ticker"))
+    item["close_time"] = m.get("close_ts") or m.get("expected_expiration_ts")
+    item["previous_price_dollars"] = m.get("previous_price_dollars")
+    base_title = str(m.get("title") or "").strip()
+    meta = {
+        "event_ticker": ev.get("event_ticker"),
+        "series_ticker": ev.get("series_ticker"),
+        "category": ev.get("category"),
+        "title": ev.get("event_title"),
+    }
+    rec = parse_kalshi_market(item, event_meta=meta)
+    sub = str(m.get("yes_subtitle") or "").strip()
+    if base_title:
+        rec["title"] = f"{base_title} ({sub})" if sub and sub.lower() not in base_title.lower() else base_title
+    rec["eventTitle"] = ev.get("event_title")
+    rec["status"] = "active" if not m.get("result") else "settled"
+    return rec
+
+
 async def fetch_kalshi(
     client: httpx.AsyncClient, *, query: str, limit: int, exclude_parlays: bool
 ) -> tuple[list[dict[str, Any]], str | None]:
-    # Prefer /events?with_nested_markets=true because it returns clean headline events instead of MVE parlays.
-    resp = await _get_with_retries(
-        client,
-        "https://api.elections.kalshi.com/trade-api/v2/events",
-        params={"status": "open", "with_nested_markets": "true", "limit": min(max(limit * 2, 50), 200)},
-    )
-    if resp is not None and resp.status_code == 200:
-        events = resp.json().get("events") or []
-        out: list[dict[str, Any]] = []
-        for ev in events:
+    """Kalshi's own search index (the one kalshi.com uses): real keyword search with embedded live quotes.
+
+    Without a query the biggest events by total volume are returned (presidential race, Fed, CPI, ...).
+    """
+    params: dict[str, Any] = {"page_size": 25, "order_by": "querymatch" if query else "event-volume"}
+    if query:
+        params["query"] = query
+    out: list[dict[str, Any]] = []
+    cursor: str | None = None
+    for _page in range(3):
+        if cursor:
+            params["cursor"] = cursor
+        resp = await _get_with_retries(client, "https://api.elections.kalshi.com/v1/search/series", params=params)
+        if resp is None:
+            return out, ("network_error" if not out else None)
+        if resp.status_code != 200:
+            return out, (f"http_{resp.status_code}" if not out else None)
+        data = resp.json()
+        for ev in data.get("current_page") or []:
             if not isinstance(ev, dict):
                 continue
             ev_ticker = str(ev.get("event_ticker") or "")
             if exclude_parlays and ev_ticker.upper().startswith("KXMVE"):
                 continue
             for m in ev.get("markets") or []:
-                if not isinstance(m, dict):
+                if not isinstance(m, dict) or m.get("result"):
                     continue
                 if exclude_parlays and str(m.get("ticker") or "").upper().startswith("KXMVE"):
                     continue
-                out.append(parse_kalshi_market(m, event_meta=ev))
-        if out:
-            return out, None
-
-    # Fallback to /markets directly
-    resp2 = await _get_with_retries(
-        client,
-        "https://api.elections.kalshi.com/trade-api/v2/markets",
-        params={"status": "open", "limit": min(max(limit * 3, 100), 200)},
-    )
-    if resp2 is None:
-        return [], "network_error"
-    if resp2.status_code != 200:
-        return [], f"http_{resp2.status_code}"
-    markets = resp2.json().get("markets") or []
-    out2 = []
-    for m in markets:
-        if not isinstance(m, dict):
-            continue
-        if exclude_parlays and str(m.get("ticker") or "").upper().startswith("KXMVE"):
-            continue
-        out2.append(parse_kalshi_market(m))
-    return out2, None
+                out.append(parse_kalshi_search_market(m, ev))
+        cursor = data.get("next_cursor")
+        if not cursor or len(out) >= limit * 2:
+            break
+    return out, None
 
 
 async def fetch_manifold(

@@ -17,6 +17,16 @@
       "type": "string",
       "title": "Query Summary",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    },
+    "insiders": {
+      "type": "string",
+      "title": "Insider trades view",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=insiders"
+    },
+    "financials": {
+      "type": "string",
+      "title": "Financials view",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=financials"
     }
   }
 }

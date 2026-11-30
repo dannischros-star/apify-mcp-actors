@@ -1,20 +1,21 @@
 {
   "actorSpecification": 1,
   "name": "tech-launch-intel-mcp",
-  "title": "Tech & AI Launch Intel: HN, GitHub & HF Papers (MCP)",
-  "description": "4-in-1 real-time tech launch, breakout GitHub repository, Hacker News discussion, Hugging Face Daily Papers, and Dev.to developer trend radar for AI agents (MCP), VCs, and n8n workflows. Zero CAPTCHA, 256 MB RAM, Limited Permissions.",
-  "version": "1.0.0",
+  "title": "AI & Dev Trend Radar: Hacker News, GitHub, HF Papers, Dev.to",
+  "description": "One feed of what developers and AI researchers are talking about: Hacker News, breakout GitHub repos, Hugging Face Daily Papers and Dev.to, with per-source normalized scores, velocity and cross-source confirmation. 256 MB, MCP ready.",
+  "version": "1.1",
   "buildTag": "latest",
   "meta": {
     "templateId": "python-start"
   },
   "minMemoryMbytes": 256,
   "maxMemoryMbytes": 512,
-  "input": "./input_schema.json",
-  "output": "./output_schema.json",
+  "defaultMemoryMbytes": 256,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "inputSchema": "./input_schema.json",
+  "outputSchema": "./output_schema.json",
   "storages": {
     "dataset": "./dataset_schema.json"
-  },
-  "dockerfile": "../Dockerfile",
-  "readme": "../README.md"
+  }
 }

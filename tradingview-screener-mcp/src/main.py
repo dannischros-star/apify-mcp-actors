@@ -22,7 +22,9 @@ async def main() -> None:
         url, payload, columns = build_scan_payload(inp)
         market = str(inp.get("market") or "america").strip().lower()
 
-        Actor.log.info(f"Scanning TradingView market='{market}' preset='{inp.get('preset', 'top_gainers')}'")
+        Actor.log.info(
+            f"Scanning TradingView market='{market}' preset='{inp.get('preset', 'top_gainers')}' timeframe='{inp.get('timeframe', '1D')}'"
+        )
 
         data: dict[str, Any] | None = None
         async with httpx.AsyncClient(headers=HEADERS, timeout=httpx.Timeout(20.0, connect=8.0)) as client:
@@ -46,7 +48,22 @@ async def main() -> None:
             await Actor.fail(status_message="Failed to reach TradingView scanner API after retries.")
             return
 
-        rows = normalize_scan_rows(data.get("data") or [], columns, market)
+        timeframe = str(inp.get("timeframe") or "1D")
+        symbols = [str(x).strip().upper() for x in (inp.get("symbols") or []) if str(x).strip()]
+        bare = [x for x in symbols if ":" not in x]
+        rows = normalize_scan_rows(
+            data.get("data") or [], columns, market, timeframe=timeframe,
+            wanted=(bare + [x.split(":", 1)[1] for x in symbols if ":" in x]) if bare else None,
+        )
+        if bare:
+            seen: set[str] = set()
+            unique = []
+            for r in rows:  # same ticker listed on several venues: keep the primary (largest) listing
+                key = str(r.get("ticker") or "").upper()
+                if key not in seen:
+                    seen.add(key)
+                    unique.append(r)
+            rows = unique
         if rows:
             await Actor.push_data(rows, charged_event_name="screened-symbol")
 
@@ -54,10 +71,14 @@ async def main() -> None:
             "SUMMARY",
             {
                 "market": market,
+                "preset": None if symbols else str(inp.get("preset") or "top_gainers"),
+                "timeframe": timeframe,
+                "symbolsRequested": symbols or None,
                 "totalMatchedInUniverse": data.get("totalCount", len(rows)),
                 "recordsPushed": len(rows),
             },
         )
+        await Actor.set_status_message(f"{len(rows)} symbols ({market}, {timeframe})")
         Actor.log.info(
             f"TradingView scan complete: universe_matches={data.get('totalCount')}, pushed={len(rows)}"
         )
