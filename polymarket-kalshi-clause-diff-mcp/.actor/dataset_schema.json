@@ -1,0 +1,73 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "auditId": { "type": "string" },
+      "mode": { "type": "string" },
+      "eventTitle": { "type": "string" },
+      "matchScore": { "type": "number" },
+      "clauseCompatibility": { "type": "string" },
+      "umaDisputeRiskScore": { "type": "integer" },
+      "umaRiskTier": { "type": "string" },
+      "probabilityGap": { "type": "number" },
+      "clauseDiffCount": { "type": "integer" },
+      "clauseDiffFlags": { "type": "array" },
+      "headlineVsFineprintTraps": { "type": "array" },
+      "fillableClobEdge": { "type": "object" },
+      "polymarket": { "type": "object" },
+      "kalshi": { "type": "object" },
+      "disclaimer": { "type": "string" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Clause-Diff & UMA Risk Overview",
+      "transformation": {
+        "fields": [
+          "eventTitle",
+          "clauseCompatibility",
+          "umaDisputeRiskScore",
+          "umaRiskTier",
+          "clauseDiffCount",
+          "matchScore",
+          "probabilityGap"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "eventTitle": { "label": "Event / Contract", "format": "text" },
+          "clauseCompatibility": { "label": "Rule Match", "format": "text" },
+          "umaDisputeRiskScore": { "label": "UMA Risk (0-100)", "format": "number" },
+          "umaRiskTier": { "label": "Risk Tier", "format": "text" },
+          "clauseDiffCount": { "label": "Diff Flags", "format": "number" },
+          "matchScore": { "label": "Match", "format": "number" },
+          "probabilityGap": { "label": "Prob Gap", "format": "number" }
+        }
+      }
+    },
+    "traps": {
+      "title": "High-Risk Resolution Traps",
+      "transformation": {
+        "fields": [
+          "eventTitle",
+          "umaDisputeRiskScore",
+          "clauseDiffFlags",
+          "headlineVsFineprintTraps",
+          "fillableClobEdge"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "eventTitle": { "label": "Event / Contract", "format": "text" },
+          "umaDisputeRiskScore": { "label": "UMA Risk", "format": "number" },
+          "clauseDiffFlags": { "label": "Clause Diffs", "format": "array" },
+          "headlineVsFineprintTraps": { "label": "Fineprint Traps", "format": "array" },
+          "fillableClobEdge": { "label": "CLOB VWAP & Fees", "format": "object" }
+        }
+      }
+    }
+  }
+}

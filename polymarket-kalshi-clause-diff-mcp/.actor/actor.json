@@ -1,0 +1,21 @@
+{
+  "actorSpecification": 1,
+  "name": "polymarket-kalshi-clause-diff-mcp",
+  "title": "Polymarket vs Kalshi Resolution Clause Diff & UMA Risk API",
+  "description": "Read-only English B2B legal-clause and resolution-rule comparison feed pairing Polymarket (UMA Optimistic Oracle) and Kalshi (CFTC-regulated) contracts. Flags silent rule mismatches, UMA dispute risk scores (0-100), headline-vs-fineprint traps, and CLOB VWAP fee-adjusted edge.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "defaultMemoryMbytes": 256,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "inputSchema": "./input_schema.json",
+  "outputSchema": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

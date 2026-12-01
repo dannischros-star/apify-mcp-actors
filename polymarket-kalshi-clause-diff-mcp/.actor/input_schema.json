@@ -1,0 +1,75 @@
+{
+  "title": "Polymarket vs Kalshi Clause-Diff & UMA Risk Scanner Input",
+  "description": "Read-only B2B scanner pairing active Polymarket (UMA) and Kalshi (CFTC) markets to audit resolution-clause mismatches, settlement cutoffs, source hierarchies, UMA dispute risk (0-100), and CLOB L2 fee-adjusted spreads. No order routing.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Audit mode",
+      "type": "string",
+      "description": "'cross_venue_diff' pairs matching Polymarket and Kalshi events to expose silent rule mismatches. 'polymarket_uma_audit' audits high-complexity Polymarket resolution clauses directly for UMA dispute and fine-print traps.",
+      "editor": "select",
+      "enum": ["cross_venue_diff", "polymarket_uma_audit"],
+      "enumTitles": [
+        "Cross-venue clause diff (Polymarket UMA vs Kalshi CFTC)",
+        "Single-venue fine-print & UMA dispute risk audit (Polymarket)"
+      ],
+      "default": "cross_venue_diff",
+      "sectionCaption": "Scan scope"
+    },
+    "query": {
+      "title": "Topic or keyword filter",
+      "type": "string",
+      "description": "Optional topic to focus on (e.g. 'Fed', 'tariff', 'recession', 'shutdown', 'CPI', 'Bitcoin', 'FDA'). Leave empty to scan the default institutional topic basket.",
+      "editor": "textfield",
+      "prefill": "Fed"
+    },
+    "scanTopics": {
+      "title": "Default topic basket (when query is empty)",
+      "type": "array",
+      "description": "High-liquidity policy, macro, regulatory, and corporate topics scanned when query is blank.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": ["fed", "tariff", "inflation", "recession", "shutdown", "bitcoin", "fda", "election", "bankruptcy"],
+      "prefill": ["fed", "tariff", "inflation", "recession", "shutdown", "bitcoin"]
+    },
+    "maxResults": {
+      "title": "Maximum audit rows",
+      "type": "integer",
+      "description": "Maximum number of clause-diff audit records returned (1-100).",
+      "default": 25,
+      "minimum": 1,
+      "maximum": 100
+    },
+    "minMatchScore": {
+      "title": "Minimum cross-venue match score",
+      "type": "number",
+      "description": "Minimum semantic/entity overlap score (0.35-1.0) required to pair a Polymarket contract with a Kalshi contract.",
+      "default": 0.45,
+      "minimum": 0.35,
+      "maximum": 1.0,
+      "sectionCaption": "Matching & microstructure filters"
+    },
+    "minLiquidityUsd": {
+      "title": "Minimum Polymarket liquidity (USD)",
+      "type": "number",
+      "description": "Filter out dead order books below this liquidity threshold.",
+      "default": 1000,
+      "minimum": 0
+    },
+    "includeClobVwap": {
+      "title": "Fetch live Polymarket CLOB L2 VWAP ($100 / $1k / $10k)",
+      "type": "boolean",
+      "description": "Queries live clob.polymarket.com/book for top matched contracts to compute realistic slippage and 2026 dynamic taker-fee impact.",
+      "default": true
+    },
+    "excludeKalshiParlays": {
+      "title": "Exclude Kalshi multi-leg parlays (KXMVE)",
+      "type": "boolean",
+      "description": "Skips multivariate sports parlays to focus on clean single-event CFTC contracts.",
+      "default": true
+    }
+  }
+}

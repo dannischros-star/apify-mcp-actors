@@ -1,0 +1,27 @@
+{
+  "$schema": "https://apify.com/schemas/v1/output.ide.json",
+  "actorOutputSchemaVersion": 1,
+  "title": "Polymarket vs Kalshi Clause-Diff Output",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Clause-Diff & UMA Risk Overview",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "highRiskTraps": {
+      "type": "string",
+      "title": "High-Risk Silent Rule Mismatches",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=traps"
+    },
+    "results": {
+      "type": "string",
+      "title": "Full Clause-Diff Audit JSON",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run Summary & Methodology Metadata",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

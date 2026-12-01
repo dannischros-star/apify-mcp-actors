@@ -1,0 +1,14 @@
+{
+  "recommendedPricingModel": "PAY_PER_EVENT",
+  "consoleSetupNote": "In Apify Console -> Publication -> Monetization -> Pay per event, remove the default synthetic event and add the exact event name below as the Primary Event.",
+  "events": [
+    {
+      "eventName": "clause-diff-audit",
+      "eventTitle": "Resolution clause diff & UMA risk audit",
+      "eventDescription": "Charged per structured Polymarket-vs-Kalshi resolution-clause diff audit (including UMA dispute risk score, fine-print traps, and live CLOB VWAP fee impact).",
+      "recommendedPriceUsd": 0.015,
+      "pricePer1kUsd": 15.0,
+      "isPrimaryEvent": true
+    }
+  ]
+}
