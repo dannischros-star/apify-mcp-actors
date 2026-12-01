@@ -1,5 +1,7 @@
 # Apify MCP & Data Actors: Telegram, SEC EDGAR, TradingView, Prediction Markets, Academic Papers, Tech Trends
 
+[![Apify Data Tools MCP connector](https://glama.ai/mcp/connectors/io.github.dannischros-star/apify-data-tools-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.dannischros-star/apify-data-tools-mcp)
+
 Six lightweight [Apify](https://apify.com/topaz_anemone) Actors that turn public data sources into clean JSON for
 **AI agents (MCP)**, **n8n / Make / Zapier** workflows and plain REST calls. All of them use direct public APIs (no
 browsers, no logins, no proxies), run in **256 MB** with **limited permissions**, and charge per result
